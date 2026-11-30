@@ -129,15 +129,38 @@
         }
 
         .cat-wrapper {
-            width: 170px;
-            height: 170px;
+            position: relative;
+            width: 240px;
+            height: 240px;
             margin: 0 auto 20px auto;
             animation: floatCat 2.5s ease-in-out infinite;
         }
 
-        .heart-beat {
-            transform-origin: 100px 132px;
-            animation: pulseHeart 1.1s infinite;
+        .cat-svg {
+            position: relative;
+            z-index: 1;
+        }
+
+        #loveHeartCanvas {
+            position: absolute;
+            top: 104px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 140px;
+            height: 130px;
+            z-index: 2;
+            pointer-events: none;
+            animation: pulseHeart 1.2s infinite;
+        }
+
+        .paws-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+            pointer-events: none;
         }
 
         .thanks-text {
@@ -154,8 +177,8 @@
         }
 
         @keyframes pulseHeart {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.15); }
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.08); }
         }
 
         @keyframes fadeIn {
@@ -182,45 +205,45 @@
         </div>
     </div>
 
-    <!-- 2. KADEME: ELİNDE KALP TUTAN KEDİ VE MESAJ -->
+    <!-- 2. KADEME: ELİNDE "I LOVE YOU" KALBİ TUTAN KEDİ VE MESAJ -->
     <div class="container" id="stage2">
         <div class="cat-wrapper">
-            <svg viewBox="0 0 200 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <!-- Kedi Gövdesi ve Kafası -->
+            <svg class="cat-svg" viewBox="0 0 200 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
                 <!-- Kulaklar -->
-                <polygon points="45,75 35,25 80,52" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="3" stroke-linejoin="round"/>
-                <polygon points="48,68 42,35 73,53" fill="#ff8fa3"/>
-                <polygon points="155,75 165,25 120,52" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="3" stroke-linejoin="round"/>
-                <polygon points="152,68 158,35 127,53" fill="#ff8fa3"/>
+                <polygon points="45,72 35,22 80,49" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="3" stroke-linejoin="round"/>
+                <polygon points="48,65 42,32 73,50" fill="#ff8fa3"/>
+                <polygon points="155,72 165,22 120,49" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="3" stroke-linejoin="round"/>
+                <polygon points="152,65 158,32 127,50" fill="#ff8fa3"/>
 
                 <!-- Kafa -->
-                <ellipse cx="100" cy="88" rx="62" ry="52" fill="#ffffff" stroke="#e4e4e7" stroke-width="3"/>
+                <ellipse cx="100" cy="85" rx="62" ry="50" fill="#ffffff" stroke="#e4e4e7" stroke-width="3"/>
 
                 <!-- Gözler -->
-                <circle cx="76" cy="82" r="9" fill="#18181b"/>
-                <circle cx="73" cy="79" r="3" fill="#ffffff"/>
-                <circle cx="124" cy="82" r="9" fill="#18181b"/>
-                <circle cx="121" cy="79" r="3" fill="#ffffff"/>
+                <circle cx="76" cy="79" r="9" fill="#18181b"/>
+                <circle cx="73" cy="76" r="3" fill="#ffffff"/>
+                <circle cx="124" cy="79" r="9" fill="#18181b"/>
+                <circle cx="121" cy="76" r="3" fill="#ffffff"/>
 
                 <!-- Yanak Kızarıklığı -->
-                <ellipse cx="62" cy="96" rx="9" ry="5" fill="#ff758f" opacity="0.6"/>
-                <ellipse cx="138" cy="96" rx="9" ry="5" fill="#ff758f" opacity="0.6"/>
+                <ellipse cx="62" cy="93" rx="9" ry="5" fill="#ff758f" opacity="0.6"/>
+                <ellipse cx="138" cy="93" rx="9" ry="5" fill="#ff758f" opacity="0.6"/>
 
                 <!-- Burun ve Ağız -->
-                <polygon points="96,93 104,93 100,98" fill="#ff4d6d"/>
-                <path d="M90,102 Q95,108 100,101 Q105,108 110,102" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linecap="round"/>
+                <polygon points="96,90 104,90 100,95" fill="#ff4d6d"/>
+                <path d="M90,99 Q95,105 100,98 Q105,105 110,99" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linecap="round"/>
 
-                <!-- Gövde -->
-                <path d="M55,132 Q45,175 65,185 L135,185 Q155,175 145,132 Z" fill="#ffffff" stroke="#e4e4e7" stroke-width="3"/>
+                <!-- Gövde (Koyu arka planlı ki pembe "I love you" yazıları net parlasın) -->
+                <path d="M52,128 Q42,178 65,190 L135,190 Q158,178 148,128 Z" fill="#141418" stroke="#e4e4e7" stroke-width="3"/>
+            </svg>
 
-                <!-- Elinde Tuttuğu Kalp -->
-                <g class="heart-beat">
-                    <path d="M100,162 C100,162 68,142 68,121 C68,109 78,102 88,102 C94,102 98,106 100,110 C102,106 106,102 112,102 C122,102 132,109 132,121 C132,142 100,162 100,162 Z" fill="#ff2a55"/>
-                    <path d="M77,114 C77,110 81,108 84,108" fill="none" stroke="#ffccd5" stroke-width="2.5" stroke-linecap="round"/>
-                </g>
+            <!-- Görseldeki "I love you" Yazılarından Oluşan Kalp -->
+            <canvas id="loveHeartCanvas" width="280" height="260"></canvas>
 
-                <!-- Kalbi Tutan Patiler -->
-                <ellipse cx="73" cy="136" rx="13" ry="10" transform="rotate(-20 73 136)" fill="#ffffff" stroke="#d4d4d8" stroke-width="2.5"/>
-                <ellipse cx="127" cy="136" rx="13" ry="10" transform="rotate(20 127 136)" fill="#ffffff" stroke="#d4d4d8" stroke-width="2.5"/>
+            <!-- Kalbi Tutan Patiler (En önde) -->
+            <svg class="paws-svg" viewBox="0 0 200 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="56" cy="142" rx="13" ry="10" transform="rotate(-25 56 142)" fill="#ffffff" stroke="#d4d4d8" stroke-width="2.5"/>
+                <ellipse cx="144" cy="142" rx="13" ry="10" transform="rotate(25 144 142)" fill="#ffffff" stroke="#d4d4d8" stroke-width="2.5"/>
             </svg>
         </div>
 
@@ -267,10 +290,46 @@
             }
         });
 
+        // Görseldeki Python Turtle formülünü çizen fonksiyon
+        function drawLoveYouHeart() {
+            const canvas = document.getElementById('loveHeartCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2 - 14;
+
+            ctx.fillStyle = "#ffb6c1";
+            ctx.font = "bold 7.5px Arial, sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            // Görseldeki for scale in range(11, 17) döngüsü (boyuta oranlanmış hali)
+            const scales = [4.5, 5.0, 5.5, 6.0, 6.5, 7.0];
+
+            for (let s = 0; s < scales.length; s++) {
+                const scale = scales[s];
+                for (let i = 0; i < 95; i++) {
+                    const angle = i * (Math.PI * 2) / 95;
+                    const x = 16 * Math.pow(Math.sin(angle), 3) * scale;
+                    const y = (
+                        13 * Math.cos(angle)
+                        - 5 * Math.cos(2 * angle)
+                        - 2 * Math.cos(3 * angle)
+                        - Math.cos(4 * angle)
+                    ) * scale;
+
+                    // Canvas'ta Y ekseni aşağı doğru arttığı için -y kullanıyoruz
+                    ctx.fillText("I love you", centerX + x, centerY - y);
+                }
+            }
+        }
+
         yesBtn.addEventListener('click', () => {
             stage1.style.display = 'none';
             yesBtn.style.display = 'none';
             stage2.style.display = 'block';
+            drawLoveYouHeart();
         });
     </script>
 </body>
