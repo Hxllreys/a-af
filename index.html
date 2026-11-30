@@ -75,7 +75,7 @@
             border-radius: 12px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+            transition: transform 0.25s cubic-bezier(0.25, 0.8, 0.25, 1), left 0.22s ease, top 0.22s ease, background 0.2s ease;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -101,7 +101,8 @@
             font-size: 1.2rem;
             padding: 15px 36px;
             border: 1px solid #3f3f46;
-            z-index: 5;
+            z-index: 50;
+            white-space: nowrap;
         }
 
         #noBtn:hover {
@@ -233,14 +234,14 @@
                 <polygon points="96,90 104,90 100,95" fill="#ff4d6d"/>
                 <path d="M90,99 Q95,105 100,98 Q105,105 110,99" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linecap="round"/>
 
-                <!-- Gövde (Koyu arka planlı ki pembe "I love you" yazıları net parlasın) -->
+                <!-- Gövde -->
                 <path d="M52,128 Q42,178 65,190 L135,190 Q158,178 148,128 Z" fill="#141418" stroke="#e4e4e7" stroke-width="3"/>
             </svg>
 
-            <!-- Görseldeki "I love you" Yazılarından Oluşan Kalp -->
+            <!-- "I love you" Yazılarından Oluşan Kalp -->
             <canvas id="loveHeartCanvas" width="280" height="260"></canvas>
 
-            <!-- Kalbi Tutan Patiler (En önde) -->
+            <!-- Kalbi Tutan Patiler -->
             <svg class="paws-svg" viewBox="0 0 200 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
                 <ellipse cx="56" cy="142" rx="13" ry="10" transform="rotate(-25 56 142)" fill="#ffffff" stroke="#d4d4d8" stroke-width="2.5"/>
                 <ellipse cx="144" cy="142" rx="13" ry="10" transform="rotate(25 144 142)" fill="#ffffff" stroke="#d4d4d8" stroke-width="2.5"/>
@@ -276,13 +277,40 @@
             clickCount++;
 
             if (clickCount < maxClicks) {
-                noScale -= (1 / maxClicks);
-                noBtn.style.transform = `scale(${Math.max(noScale, 0.15)})`;
-                noBtn.innerText = noTexts[clickCount] || "Hayır";
+                // İlk tıklamada butonu body içine alıp ekranın her yerine özgürce gitmesini sağla
+                if (noBtn.parentElement !== document.body) {
+                    const rect = noBtn.getBoundingClientRect();
+                    document.body.appendChild(noBtn);
+                    noBtn.style.position = 'fixed';
+                    noBtn.style.left = rect.left + 'px';
+                    noBtn.style.top = rect.top + 'px';
+                    noBtn.style.margin = '0';
+                }
 
+                // Yazıyı güncelle ve en-boy olarak küçült
+                noBtn.innerText = noTexts[clickCount] || "Hayır";
+                noScale -= (1 / maxClicks);
+                const currentScale = Math.max(noScale, 0.2);
+                noBtn.style.transform = `scale(${currentScale})`;
+
+                // Ekran dışına taşmayacak rastgele X ve Y koordinatları hesapla
+                const padding = 25;
+                const btnWidth = noBtn.offsetWidth;
+                const btnHeight = noBtn.offsetHeight;
+                const maxX = Math.max(padding, window.innerWidth - btnWidth - padding);
+                const maxY = Math.max(padding, window.innerHeight - btnHeight - padding);
+
+                const randomX = Math.floor(Math.random() * (maxX - padding + 1)) + padding;
+                const randomY = Math.floor(Math.random() * (maxY - padding + 1)) + padding;
+
+                noBtn.style.left = randomX + 'px';
+                noBtn.style.top = randomY + 'px';
+
+                // Evet butonunu büyüt
                 yesScale += 0.45;
                 yesBtn.style.transform = `scale(${yesScale})`;
             } else {
+                // Hayır tamamen kaybolur, Evet tam ekran olur
                 noBtn.style.display = 'none';
                 yesBtn.style.transform = 'none';
                 yesBtn.classList.add('fullscreen-yes');
@@ -290,7 +318,6 @@
             }
         });
 
-        // Görseldeki Python Turtle formülünü çizen fonksiyon
         function drawLoveYouHeart() {
             const canvas = document.getElementById('loveHeartCanvas');
             const ctx = canvas.getContext('2d');
@@ -304,7 +331,6 @@
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
 
-            // Görseldeki for scale in range(11, 17) döngüsü (boyuta oranlanmış hali)
             const scales = [4.5, 5.0, 5.5, 6.0, 6.5, 7.0];
 
             for (let s = 0; s < scales.length; s++) {
@@ -319,7 +345,6 @@
                         - Math.cos(4 * angle)
                     ) * scale;
 
-                    // Canvas'ta Y ekseni aşağı doğru arttığı için -y kullanıyoruz
                     ctx.fillText("I love you", centerX + x, centerY - y);
                 }
             }
@@ -328,6 +353,7 @@
         yesBtn.addEventListener('click', () => {
             stage1.style.display = 'none';
             yesBtn.style.display = 'none';
+            noBtn.style.display = 'none';
             stage2.style.display = 'block';
             drawLoveYouHeart();
         });
