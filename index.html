@@ -110,7 +110,6 @@
             color: #fff;
         }
 
-        /* Evet butonu tam ekran olduğunda */
         .fullscreen-yes {
             position: fixed !important;
             top: 0 !important;
@@ -131,8 +130,8 @@
 
         .cat-wrapper {
             position: relative;
-            width: 240px;
-            height: 240px;
+            width: 220px;
+            height: 220px;
             margin: 0 auto 20px auto;
             animation: floatCat 2.5s ease-in-out infinite;
         }
@@ -144,11 +143,11 @@
 
         #loveHeartCanvas {
             position: absolute;
-            top: 104px;
+            top: 112px;
             left: 50%;
             transform: translateX(-50%);
-            width: 140px;
-            height: 130px;
+            width: 110px;
+            height: 100px;
             z-index: 2;
             pointer-events: none;
             animation: pulseHeart 1.2s infinite;
@@ -206,45 +205,45 @@
         </div>
     </div>
 
-    <!-- 2. KADEME: ELİNDE "I LOVE YOU" KALBİ TUTAN KEDİ VE MESAJ -->
+    <!-- 2. KADEME: ELİNDE "I LOVE YOU" KALBİ TUTAN BEYAZ KEDİ -->
     <div class="container" id="stage2">
         <div class="cat-wrapper">
-            <!-- Kedi Gövdesi ve Kafası -->
+            <!-- Bembeyaz Kedi Gövdesi ve Kafası -->
             <svg class="cat-svg" viewBox="0 0 200 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
                 <!-- Kulaklar -->
-                <polygon points="45,72 35,22 80,49" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="3" stroke-linejoin="round"/>
-                <polygon points="48,65 42,32 73,50" fill="#ff8fa3"/>
-                <polygon points="155,72 165,22 120,49" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="3" stroke-linejoin="round"/>
-                <polygon points="152,65 158,32 127,50" fill="#ff8fa3"/>
+                <polygon points="45,75 35,25 80,52" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="3" stroke-linejoin="round"/>
+                <polygon points="48,68 42,35 73,53" fill="#ff8fa3"/>
+                <polygon points="155,75 165,25 120,52" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="3" stroke-linejoin="round"/>
+                <polygon points="152,68 158,35 127,53" fill="#ff8fa3"/>
 
                 <!-- Kafa -->
-                <ellipse cx="100" cy="85" rx="62" ry="50" fill="#ffffff" stroke="#e4e4e7" stroke-width="3"/>
+                <ellipse cx="100" cy="88" rx="62" ry="52" fill="#ffffff" stroke="#e4e4e7" stroke-width="3"/>
 
                 <!-- Gözler -->
-                <circle cx="76" cy="79" r="9" fill="#18181b"/>
-                <circle cx="73" cy="76" r="3" fill="#ffffff"/>
-                <circle cx="124" cy="79" r="9" fill="#18181b"/>
-                <circle cx="121" cy="76" r="3" fill="#ffffff"/>
+                <circle cx="76" cy="82" r="9" fill="#18181b"/>
+                <circle cx="73" cy="79" r="3" fill="#ffffff"/>
+                <circle cx="124" cy="82" r="9" fill="#18181b"/>
+                <circle cx="121" cy="79" r="3" fill="#ffffff"/>
 
                 <!-- Yanak Kızarıklığı -->
-                <ellipse cx="62" cy="93" rx="9" ry="5" fill="#ff758f" opacity="0.6"/>
-                <ellipse cx="138" cy="93" rx="9" ry="5" fill="#ff758f" opacity="0.6"/>
+                <ellipse cx="62" cy="96" rx="9" ry="5" fill="#ff758f" opacity="0.6"/>
+                <ellipse cx="138" cy="96" rx="9" ry="5" fill="#ff758f" opacity="0.6"/>
 
                 <!-- Burun ve Ağız -->
-                <polygon points="96,90 104,90 100,95" fill="#ff4d6d"/>
-                <path d="M90,99 Q95,105 100,98 Q105,105 110,99" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linecap="round"/>
+                <polygon points="96,93 104,93 100,98" fill="#ff4d6d"/>
+                <path d="M90,102 Q95,108 100,101 Q105,108 110,102" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linecap="round"/>
 
-                <!-- Gövde -->
-                <path d="M52,128 Q42,178 65,190 L135,190 Q158,178 148,128 Z" fill="#141418" stroke="#e4e4e7" stroke-width="3"/>
+                <!-- Gövde (Orijinal Beyaz Gövde) -->
+                <path d="M55,132 Q45,178 65,188 L135,188 Q155,178 145,132 Z" fill="#ffffff" stroke="#e4e4e7" stroke-width="3"/>
             </svg>
 
-            <!-- "I love you" Yazılarından Oluşan Kalp -->
-            <canvas id="loveHeartCanvas" width="280" height="260"></canvas>
+            <!-- Tam Gövde Ortasına Oturan "I love you" Kalbi -->
+            <canvas id="loveHeartCanvas" width="240" height="220"></canvas>
 
             <!-- Kalbi Tutan Patiler -->
             <svg class="paws-svg" viewBox="0 0 200 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-                <ellipse cx="56" cy="142" rx="13" ry="10" transform="rotate(-25 56 142)" fill="#ffffff" stroke="#d4d4d8" stroke-width="2.5"/>
-                <ellipse cx="144" cy="142" rx="13" ry="10" transform="rotate(25 144 142)" fill="#ffffff" stroke="#d4d4d8" stroke-width="2.5"/>
+                <ellipse cx="66" cy="144" rx="13" ry="10" transform="rotate(-22 66 144)" fill="#ffffff" stroke="#d4d4d8" stroke-width="2.5"/>
+                <ellipse cx="134" cy="144" rx="13" ry="10" transform="rotate(22 134 144)" fill="#ffffff" stroke="#d4d4d8" stroke-width="2.5"/>
             </svg>
         </div>
 
@@ -277,7 +276,6 @@
             clickCount++;
 
             if (clickCount < maxClicks) {
-                // İlk tıklamada butonu body içine alıp ekranın her yerine özgürce gitmesini sağla
                 if (noBtn.parentElement !== document.body) {
                     const rect = noBtn.getBoundingClientRect();
                     document.body.appendChild(noBtn);
@@ -287,13 +285,11 @@
                     noBtn.style.margin = '0';
                 }
 
-                // Yazıyı güncelle ve en-boy olarak küçült
                 noBtn.innerText = noTexts[clickCount] || "Hayır";
                 noScale -= (1 / maxClicks);
                 const currentScale = Math.max(noScale, 0.2);
                 noBtn.style.transform = `scale(${currentScale})`;
 
-                // Ekran dışına taşmayacak rastgele X ve Y koordinatları hesapla
                 const padding = 25;
                 const btnWidth = noBtn.offsetWidth;
                 const btnHeight = noBtn.offsetHeight;
@@ -306,11 +302,9 @@
                 noBtn.style.left = randomX + 'px';
                 noBtn.style.top = randomY + 'px';
 
-                // Evet butonunu büyüt
                 yesScale += 0.45;
                 yesBtn.style.transform = `scale(${yesScale})`;
             } else {
-                // Hayır tamamen kaybolur, Evet tam ekran olur
                 noBtn.style.display = 'none';
                 yesBtn.style.transform = 'none';
                 yesBtn.classList.add('fullscreen-yes');
@@ -324,19 +318,23 @@
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
             const centerX = canvas.width / 2;
-            const centerY = canvas.height / 2 - 14;
+            const centerY = canvas.height / 2 - 12;
 
-            ctx.fillStyle = "#ffb6c1";
-            ctx.font = "bold 7.5px Arial, sans-serif";
+            ctx.font = "bold 6.5px Arial, sans-serif";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
 
-            const scales = [4.5, 5.0, 5.5, 6.0, 6.5, 7.0];
+            // Beyaz kedi üstünde net görünmesi için koyu çerçeve + #ffb6c1 dolgu
+            ctx.strokeStyle = "#9d174d";
+            ctx.lineWidth = 1.6;
+            ctx.fillStyle = "#ffb6c1";
+
+            const scales = [3.1, 3.55, 4.0, 4.45, 4.9];
 
             for (let s = 0; s < scales.length; s++) {
                 const scale = scales[s];
-                for (let i = 0; i < 95; i++) {
-                    const angle = i * (Math.PI * 2) / 95;
+                for (let i = 0; i < 85; i++) {
+                    const angle = i * (Math.PI * 2) / 85;
                     const x = 16 * Math.pow(Math.sin(angle), 3) * scale;
                     const y = (
                         13 * Math.cos(angle)
@@ -345,6 +343,7 @@
                         - Math.cos(4 * angle)
                     ) * scale;
 
+                    ctx.strokeText("I love you", centerX + x, centerY - y);
                     ctx.fillText("I love you", centerX + x, centerY - y);
                 }
             }
