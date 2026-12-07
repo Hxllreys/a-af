@@ -1,0 +1,354 @@
+// --- SEKME GEÇİŞLERİ ---
+const tabBtns = document.querySelectorAll(".tab-btn");
+const slides = document.querySelectorAll(".slide");
+let currentTab = 0;
+
+function switchTab(index) {
+  if (index < 0 || index >= slides.length) return;
+  currentTab = index;
+  tabBtns.forEach((btn, i) => btn.classList.toggle("active", i === index));
+  slides.forEach((s, i) => s.classList.toggle("active", i === index));
+}
+
+tabBtns.forEach((btn) => {
+  btn.addEventListener("click", () => switchTab(Number(btn.dataset.tab)));
+});
+
+// Tam Ekran
+document.getElementById("fullscreenBtn").addEventListener("click", () => {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen().catch(() => {});
+  }
+});
+
+// --- VİDEO YÜKLEME ---
+const videoContainer = document.getElementById("videoContainer");
+const videoFileInput = document.getElementById("videoFileInput");
+const videoUrlInput = document.getElementById("videoUrlInput");
+const loadUrlBtn = document.getElementById("loadUrlBtn");
+
+videoFileInput.addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  videoContainer.innerHTML = `<video controls autoplay src="${url}"></video>`;
+});
+
+loadUrlBtn.addEventListener("click", () => {
+  const raw = videoUrlInput.value.trim();
+  if (!raw) return;
+  let ytId = null;
+  const ytMatch = raw.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  if (ytMatch) ytId = ytMatch[1];
+
+  if (ytId) {
+    videoContainer.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+  } else {
+    videoContainer.innerHTML = `<video controls autoplay src="${raw}"></video>`;
+  }
+});
+
+// --- TEST ETKİLEŞİMİ ---
+document.querySelectorAll(".opt-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const parent = btn.parentElement;
+    parent.querySelectorAll(".opt-btn").forEach((b) => {
+      b.classList.remove("correct", "wrong");
+      if (b.dataset.correct === "true") b.classList.add("correct");
+    });
+    if (btn.dataset.correct !== "true") {
+      btn.classList.add("wrong");
+    }
+  });
+});
+
+// --- 2 ATLI VS ÇEVGEN SİMÜLASYONU ---
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+const keys = {};
+let botEnabled = false;
+let scoreRed = 0;
+let scoreBlue = 0;
+let goalBannerTimer = 0;
+let goalText = "";
+
+const redHorse = { x: 220, y: 240, vx: 0, vy: 0, dir: 1, swing: 0 };
+const blueHorse = { x: 780, y: 240, vx: 0, vy: 0, dir: -1, swing: 0 };
+const ball = { x: 500, y: 240, vx: 0, vy: 0, r: 12 };
+
+function createHorseImage(coatColor, riderColor, accentColor) {
+  const svg = `
+  <svg xmlns="http://www.w3.org/2000/svg" width="120" height="96" viewBox="0 0 120 96">
+    <ellipse cx="58" cy="84" rx="34" ry="7" fill="rgba(0,0,0,0.55)"/>
+    <path d="M35 62 L26 82 M45 64 L42 84 M72 62 L78 83 M82 60 L92 80" stroke="#18181b" stroke-width="5" stroke-linecap="round"/>
+    <path d="M26 44 Q10 42 12 64 Q18 58 28 54" fill="#09090b"/>
+    <ellipse cx="58" cy="52" rx="30" ry="16" fill="${coatColor}" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/>
+    <path d="M78 46 L94 24 L108 32 L100 42 L86 54 Z" fill="${coatColor}" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/>
+    <path d="M78 42 Q84 28 93 23" stroke="#09090b" stroke-width="5" stroke-linecap="round"/>
+    <rect x="49" y="22" width="18" height="24" rx="6" fill="${riderColor}" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="58" cy="14" r="8" fill="#e4e4e7" stroke="#09090b" stroke-width="1.5"/>
+    <path d="M49 12 Q58 2 67 12 Z" fill="${accentColor}" stroke="#09090b" stroke-width="1.5"/>
+  </svg>`;
+  const img = new Image();
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  return img;
+}
+
+const redHorseImg = createHorseImage("#52525b", "#ef4444", "#ffffff");
+const blueHorseImg = createHorseImage("#d4d4d8", "#3b82f6", "#ffffff");
+
+function resetPositions() {
+  redHorse.x = 220; redHorse.y = 240; redHorse.vx = 0; redHorse.vy = 0; redHorse.dir = 1;
+  blueHorse.x = 780; blueHorse.y = 240; blueHorse.vx = 0; blueHorse.vy = 0; blueHorse.dir = -1;
+  ball.x = 500; ball.y = 240; ball.vx = 0; ball.vy = 0;
+}
+
+function swingMallet(horse) {
+  horse.swing = 14;
+  const hitX = horse.x + horse.dir * 38;
+  const hitY = horse.y + 10;
+  const dx = ball.x - hitX;
+  const dy = ball.y - hitY;
+  const dist = Math.hypot(dx, dy);
+  if (dist < 62) {
+    const angle = Math.atan2(dy, dx);
+    ball.vx = Math.cos(angle) * 11.5 + horse.dir * 4;
+    ball.vy = Math.sin(angle) * 11.5;
+  }
+}
+
+window.addEventListener("keydown", (e) => {
+  keys[e.code] = true;
+  if (currentTab === 2) {
+    if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) {
+      e.preventDefault();
+    }
+    if (e.code === "Space") swingMallet(redHorse);
+    if (e.code === "Enter") swingMallet(blueHorse);
+  } else {
+    if (e.code === "ArrowRight") switchTab(currentTab + 1);
+    if (e.code === "ArrowLeft") switchTab(currentTab - 1);
+  }
+});
+
+window.addEventListener("keyup", (e) => {
+  keys[e.code] = false;
+});
+
+document.querySelectorAll("[data-key]").forEach((btn) => {
+  const k = btn.dataset.key;
+  const press = (e) => { e.preventDefault(); keys[k] = true; };
+  const release = (e) => { e.preventDefault(); keys[k] = false; };
+  btn.addEventListener("mousedown", press);
+  btn.addEventListener("mouseup", release);
+  btn.addEventListener("mouseleave", release);
+  btn.addEventListener("touchstart", press);
+  btn.addEventListener("touchend", release);
+});
+
+document.querySelectorAll("[data-shoot]").forEach((btn) => {
+  const action = (e) => {
+    e.preventDefault();
+    if (btn.dataset.shoot === "red") swingMallet(redHorse);
+    else swingMallet(blueHorse);
+  };
+  btn.addEventListener("mousedown", action);
+  btn.addEventListener("touchstart", action);
+});
+
+document.getElementById("toggleBotBtn").addEventListener("click", (e) => {
+  botEnabled = !botEnabled;
+  e.target.textContent = `Bot Rakip: ${botEnabled ? "AÇIK" : "KAPALI"}`;
+});
+
+document.getElementById("resetMatchBtn").addEventListener("click", () => {
+  scoreRed = 0;
+  scoreBlue = 0;
+  document.getElementById("scoreRed").textContent = "0";
+  document.getElementById("scoreBlue").textContent = "0";
+  resetPositions();
+});
+
+function updateSimulation() {
+  const accel = 0.55;
+  const friction = 0.91;
+
+  if (keys["KeyW"]) redHorse.vy -= accel;
+  if (keys["KeyS"]) redHorse.vy += accel;
+  if (keys["KeyA"]) { redHorse.vx -= accel; redHorse.dir = -1; }
+  if (keys["KeyD"]) { redHorse.vx += accel; redHorse.dir = 1; }
+
+  if (botEnabled) {
+    const targetX = ball.x + 35;
+    const targetY = ball.y;
+    const dx = targetX - blueHorse.x;
+    const dy = targetY - blueHorse.y;
+    const d = Math.hypot(dx, dy);
+    if (d > 10) {
+      blueHorse.vx += (dx / d) * 0.42;
+      blueHorse.vy += (dy / d) * 0.42;
+      blueHorse.dir = dx < 0 ? -1 : 1;
+    }
+    if (Math.hypot(ball.x - blueHorse.x, ball.y - blueHorse.y) < 58 && blueHorse.swing === 0) {
+      blueHorse.dir = -1;
+      swingMallet(blueHorse);
+    }
+  } else {
+    if (keys["ArrowUp"]) blueHorse.vy -= accel;
+    if (keys["ArrowDown"]) blueHorse.vy += accel;
+    if (keys["ArrowLeft"]) { blueHorse.vx -= accel; blueHorse.dir = -1; }
+    if (keys["ArrowRight"]) { blueHorse.vx += accel; blueHorse.dir = 1; }
+  }
+
+  [redHorse, blueHorse].forEach((h) => {
+    h.vx *= friction;
+    h.vy *= friction;
+    h.x += h.vx;
+    h.y += h.vy;
+    h.x = Math.max(65, Math.min(canvas.width - 65, h.x));
+    h.y = Math.max(55, Math.min(canvas.height - 55, h.y));
+    if (h.swing > 0) h.swing--;
+
+    const dist = Math.hypot(ball.x - h.x, ball.y - h.y);
+    if (dist < 38) {
+      const ang = Math.atan2(ball.y - h.y, ball.x - h.x);
+      ball.vx += Math.cos(ang) * 1.4;
+      ball.vy += Math.sin(ang) * 1.4;
+    }
+  });
+
+  ball.vx *= 0.965;
+  ball.vy *= 0.965;
+  ball.x += ball.vx;
+  ball.y += ball.vy;
+
+  if (ball.y < 30) { ball.y = 30; ball.vy *= -0.8; }
+  if (ball.y > canvas.height - 30) { ball.y = canvas.height - 30; ball.vy *= -0.8; }
+
+  const inGoalMouth = ball.y > 165 && ball.y < 315;
+
+  if (ball.x < 42) {
+    if (inGoalMouth) {
+      scoreBlue++;
+      document.getElementById("scoreBlue").textContent = scoreBlue;
+      goalText = "GÖK ATLI GOL ATTI";
+      goalBannerTimer = 90;
+      resetPositions();
+    } else {
+      ball.x = 42;
+      ball.vx *= -0.8;
+    }
+  }
+
+  if (ball.x > canvas.width - 42) {
+    if (inGoalMouth) {
+      scoreRed++;
+      document.getElementById("scoreRed").textContent = scoreRed;
+      goalText = "KIZIL ATLI GOL ATTI";
+      goalBannerTimer = 90;
+      resetPositions();
+    } else {
+      ball.x = canvas.width - 42;
+      ball.vx *= -0.8;
+    }
+  }
+
+  if (goalBannerTimer > 0) goalBannerTimer--;
+}
+
+function drawField() {
+  ctx.fillStyle = "#0b0c0e";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
+  ctx.lineWidth = 1;
+  for (let x = 0; x < canvas.width; x += 50) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+  }
+  for (let y = 0; y < canvas.height; y += 50) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+  }
+
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(40, 20, canvas.width - 80, canvas.height - 40);
+
+  ctx.beginPath();
+  ctx.moveTo(canvas.width / 2, 20);
+  ctx.lineTo(canvas.width / 2, canvas.height - 20);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(canvas.width / 2, canvas.height / 2, 65, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.fillStyle = "rgba(248, 113, 113, 0.14)";
+  ctx.fillRect(8, 165, 32, 150);
+  ctx.strokeStyle = "#f87171";
+  ctx.strokeRect(8, 165, 32, 150);
+
+  ctx.fillStyle = "rgba(96, 165, 250, 0.14)";
+  ctx.fillRect(canvas.width - 40, 165, 32, 150);
+  ctx.strokeStyle = "#60a5fa";
+  ctx.strokeRect(canvas.width - 40, 165, 32, 150);
+}
+
+function drawHorse(horse, img) {
+  ctx.save();
+  ctx.translate(horse.x, horse.y);
+  ctx.scale(horse.dir, 1);
+
+  ctx.save();
+  const angle = horse.swing > 0 ? -0.9 : 0.35;
+  ctx.rotate(angle);
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.moveTo(8, -8);
+  ctx.lineTo(34, 34);
+  ctx.lineTo(44, 32);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.drawImage(img, -60, -52, 120, 96);
+  ctx.restore();
+}
+
+function drawBall() {
+  ctx.save();
+  ctx.shadowColor = "rgba(255, 255, 255, 0.7)";
+  ctx.shadowBlur = 14;
+  ctx.beginPath();
+  ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  ctx.restore();
+}
+
+function gameLoop() {
+  if (currentTab === 2) {
+    updateSimulation();
+    drawField();
+    drawBall();
+    drawHorse(redHorse, redHorseImg);
+    drawHorse(blueHorse, blueHorseImg);
+
+    if (goalBannerTimer > 0) {
+      ctx.fillStyle = "rgba(5, 5, 6, 0.9)";
+      ctx.fillRect(240, 195, 520, 80);
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(240, 195, 520, 80);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 28px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(goalText, canvas.width / 2, 244);
+    }
+  }
+  requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
