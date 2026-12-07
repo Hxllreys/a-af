@@ -83,31 +83,29 @@
         <div class="top-spec-bar">
           <span>Full Demo</span>
           <span>•</span>
-          <span>Çevrimdışı &amp; Online Oynatıcı</span>
+          <span>Canlı Sunum Oynatıcı</span>
           <span>•</span>
-          <span>1080P HD</span>
+          <span>HD</span>
         </div>
 
         <h2 style="text-align:center;">Çevgen Tanıtım Videosu</h2>
         <p style="text-align:center; max-width:680px; margin:0 auto 20px;">
-          Video otomatik olarak yüklenir. Okul internetinde engel olursa alttaki <strong>Dosyadan Video Seç</strong> butonuyla USB bellekteki videoyu açabilirsiniz.
+          Video site üzerinden doğrudan oynatılır; akıllı tahtaya dosya indirmeye gerek kalmaz.
         </p>
 
         <div class="video-wrapper" id="videoContainer">
-          <video id="mainVideo" controls preload="metadata" playsinline>
-            <source src="https://github.com/Hxllreys/a-af/releases/download/v1.0/video.mp4" type="video/mp4" />
-            <source src="./video.mp4" type="video/mp4" />
-            Tarayıcınız video etiketini desteklemiyor.
-          </video>
+          <iframe
+            id="ytPlayer"
+            src="https://www.youtube.com/embed/BQfNIKM27Mg?rel=0"
+            title="Çevgen Tanıtım Videosu"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+          </iframe>
         </div>
 
         <div class="video-controls">
-          <label class="btn" style="cursor:pointer;">
-            Dosyadan Video Seç
-            <input type="file" id="videoFileInput" accept="video/*" style="display:none;" />
-          </label>
-          <input type="text" id="videoUrlInput" placeholder="YouTube veya MP4 bağlantısı yapıştırın..." />
-          <button class="btn-secondary" id="loadUrlBtn">Bağlantıyı Aç</button>
+          <input type="text" id="videoUrlInput" placeholder="İstersen farklı bir YouTube bağlantısı yapıştır..." />
+          <button class="btn" id="loadUrlBtn">Bağlantıyı Aç</button>
         </div>
       </div>
     </section>
