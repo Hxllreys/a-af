@@ -4,538 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ÇEVGEN — Eski Türklerin Atlı Sporu</title>
-  <style>
-    :root {
-      --bg-void: #050506;
-      --bg-surface: rgba(16, 17, 20, 0.82);
-      --bg-card: rgba(24, 26, 30, 0.72);
-      --bg-pill: rgba(255, 255, 255, 0.04);
-      --border-subtle: rgba(255, 255, 255, 0.11);
-      --border-strong: rgba(255, 255, 255, 0.28);
-      --text-primary: #ffffff;
-      --text-secondary: #a1a1aa;
-      --text-muted: #71717a;
-      --accent-white: #f4f4f5;
-      --accent-green: #22c55e;
-      --team-red: #f87171;
-      --team-blue: #60a5fa;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-    }
-
-    body {
-      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg-void);
-      /* Uzay derinliği + ince teknik ızgara ve yıldız efekti */
-      background-image:
-        radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,0.45) 50%, transparent 100%),
-        radial-gradient(1.5px 1.5px at 28% 64%, rgba(255,255,255,0.3) 50%, transparent 100%),
-        radial-gradient(1px 1px at 74% 22%, rgba(255,255,255,0.4) 50%, transparent 100%),
-        radial-gradient(1.5px 1.5px at 86% 78%, rgba(255,255,255,0.35) 50%, transparent 100%),
-        radial-gradient(1px 1px at 48% 42%, rgba(255,255,255,0.25) 50%, transparent 100%),
-        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.06) 0%, transparent 58%),
-        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 64px 64px, 64px 64px;
-      color: var(--text-primary);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-    }
-
-    header {
-      background: rgba(5, 5, 6, 0.86);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border-subtle);
-      padding: 14px 28px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .brand-logo {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: var(--bg-pill);
-      border: 1px solid var(--border-strong);
-      display: grid;
-      place-items: center;
-      box-shadow: 0 0 20px rgba(255, 255, 255, 0.07);
-    }
-
-    .brand h1 {
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      color: var(--text-primary);
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      margin-top: 3px;
-      padding: 2px 10px;
-      border-radius: 999px;
-      background: var(--bg-pill);
-      border: 1px solid var(--border-subtle);
-      font-size: 0.72rem;
-      letter-spacing: 0.08em;
-      color: var(--text-secondary);
-      text-transform: uppercase;
-    }
-
-    .status-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent-green);
-      box-shadow: 0 0 8px var(--accent-green);
-    }
-
-    nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      background: rgba(255, 255, 255, 0.03);
-      padding: 4px;
-      border-radius: 12px;
-      border: 1px solid var(--border-subtle);
-    }
-
-    .tab-btn {
-      background: transparent;
-      color: var(--text-secondary);
-      border: 1px solid transparent;
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.88rem;
-      font-weight: 500;
-      letter-spacing: 0.02em;
-      transition: all 0.2s ease;
-    }
-
-    .tab-btn:hover {
-      color: var(--text-primary);
-      background: rgba(255, 255, 255, 0.05);
-    }
-
-    .tab-btn.active {
-      background: var(--accent-white);
-      color: #050506;
-      font-weight: 700;
-      box-shadow: 0 0 18px rgba(255, 255, 255, 0.22);
-    }
-
-    .fs-btn {
-      background: var(--bg-pill);
-      color: var(--text-primary);
-      border: 1px solid var(--border-strong);
-      padding: 9px 16px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      transition: all 0.2s ease;
-    }
-
-    .fs-btn:hover {
-      background: rgba(255, 255, 255, 0.12);
-    }
-
-    main {
-      flex: 1;
-      max-width: 1240px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 28px 24px;
-    }
-
-    .slide {
-      display: none;
-      animation: fadeIn 0.28s ease;
-    }
-
-    .slide.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .card {
-      background: var(--bg-surface);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border-subtle);
-      border-radius: 20px;
-      padding: 30px;
-      margin-bottom: 20px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
-    }
-
-    .top-spec-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 18px;
-      padding: 10px 18px;
-      margin-bottom: 24px;
-      border-radius: 999px;
-      background: var(--bg-pill);
-      border: 1px solid var(--border-subtle);
-      font-size: 0.76rem;
-      letter-spacing: 0.14em;
-      color: var(--text-secondary);
-      text-transform: uppercase;
-    }
-
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 28px;
-      align-items: center;
-    }
-
-    @media (max-width: 860px) {
-      .hero-grid { grid-template-columns: 1fr; }
-    }
-
-    h2 {
-      font-size: 2rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
-      margin-bottom: 14px;
-      text-shadow: 0 0 30px rgba(255, 255, 255, 0.15);
-    }
-
-    h3 {
-      font-size: 1.1rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      color: var(--text-primary);
-      margin-bottom: 10px;
-    }
-
-    p {
-      line-height: 1.7;
-      font-size: 1.02rem;
-      color: var(--text-secondary);
-      margin-bottom: 14px;
-    }
-
-    p strong {
-      color: var(--text-primary);
-      font-weight: 600;
-    }
-
-    .pill-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 18px;
-    }
-
-    .pill {
-      background: var(--bg-pill);
-      border: 1px solid var(--border-subtle);
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      letter-spacing: 0.05em;
-      color: var(--text-primary);
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
-      margin-top: 18px;
-    }
-
-    .mini-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 22px;
-      transition: border-color 0.2s ease;
-    }
-
-    .mini-card:hover {
-      border-color: var(--border-strong);
-    }
-
-    /* Video Bölümü */
-    .video-wrapper {
-      background: #000;
-      border-radius: 18px;
-      overflow: hidden;
-      border: 1px solid var(--border-strong);
-      box-shadow: 0 0 40px rgba(255, 255, 255, 0.06);
-      aspect-ratio: 16 / 9;
-      max-height: 540px;
-      margin: 0 auto 20px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    video, iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-    }
-
-    .video-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .btn {
-      background: var(--accent-white);
-      color: #050506;
-      border: 1px solid var(--accent-white);
-      padding: 11px 22px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      letter-spacing: 0.02em;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      box-shadow: 0 0 20px rgba(255, 255, 255, 0.14);
-    }
-
-    .btn:hover {
-      background: #ffffff;
-      transform: translateY(-1px);
-    }
-
-    .btn-secondary {
-      background: var(--bg-pill);
-      color: var(--text-primary);
-      border: 1px solid var(--border-strong);
-      padding: 11px 20px;
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.1);
-    }
-
-    input[type="text"] {
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text-primary);
-      border: 1px solid var(--border-subtle);
-      padding: 11px 18px;
-      border-radius: 999px;
-      min-width: 280px;
-      outline: none;
-    }
-
-    input[type="text"]:focus {
-      border-color: var(--border-strong);
-    }
-
-    /* VS Simülasyon Alanı */
-    .scoreboard {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 14px 22px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .team-score {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 1rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-    }
-
-    .score-num {
-      font-size: 1.85rem;
-      padding: 2px 16px;
-      border-radius: 10px;
-      background: #050506;
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
-    }
-
-    .canvas-box {
-      width: 100%;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 1px solid var(--border-strong);
-      background: #0c0e11;
-      box-shadow: 0 0 35px rgba(255, 255, 255, 0.05);
-    }
-
-    canvas {
-      display: block;
-      width: 100%;
-      height: auto;
-      touch-action: none;
-    }
-
-    .touch-pads {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin-top: 16px;
-    }
-
-    @media (max-width: 720px) {
-      .touch-pads { grid-template-columns: 1fr; }
-    }
-
-    .pad-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 14px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .dpad {
-      display: grid;
-      grid-template-columns: repeat(3, 44px);
-      grid-template-rows: repeat(2, 44px);
-      gap: 6px;
-    }
-
-    .dpad button, .shoot-btn {
-      background: #090a0c;
-      color: var(--text-primary);
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-
-    .dpad button:active, .shoot-btn:active {
-      background: var(--accent-white);
-      color: #050506;
-    }
-
-    .shoot-btn {
-      padding: 16px 22px;
-      border-radius: 999px;
-      letter-spacing: 0.08em;
-    }
-
-    /* Test Bölümü */
-    .quiz-item {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 16px;
-    }
-
-    .quiz-item strong {
-      font-size: 1.05rem;
-      color: var(--text-primary);
-    }
-
-    .quiz-options {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    @media (max-width: 640px) {
-      .quiz-options { grid-template-columns: 1fr; }
-    }
-
-    .opt-btn {
-      text-align: left;
-      background: #090a0c;
-      color: var(--text-secondary);
-      border: 1px solid var(--border-subtle);
-      padding: 13px 16px;
-      border-radius: 12px;
-      cursor: pointer;
-      font-size: 0.96rem;
-      transition: all 0.2s ease;
-    }
-
-    .opt-btn:hover {
-      border-color: var(--border-strong);
-      color: var(--text-primary);
-    }
-
-    .opt-btn.correct {
-      background: rgba(34, 197, 94, 0.16);
-      border-color: #22c55e;
-      color: #ffffff;
-      font-weight: 600;
-    }
-
-    .opt-btn.wrong {
-      background: rgba(239, 68, 68, 0.16);
-      border-color: #ef4444;
-      color: #fca5a5;
-    }
-
-    footer {
-      text-align: center;
-      padding: 18px;
-      color: var(--text-muted);
-      font-size: 0.78rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      border-top: 1px solid var(--border-subtle);
-    }
-  </style>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
   <header>
     <div class="brand">
       <div class="brand-logo">
-        <!-- Minimalist Gümüş At / Çevgân Amblemi -->
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="9" stroke-opacity="0.35"/>
           <path d="M7 16L16 7M16 7H12M16 7V11"/>
@@ -615,11 +90,12 @@
 
         <h2 style="text-align:center;">Çevgen Tanıtım Videosu</h2>
         <p style="text-align:center; max-width:680px; margin:0 auto 20px;">
-          Klasördeki <code>video.mp4</code> dosyası otomatik yüklenir. Farklı bir dosya veya YouTube bağlantısı açmak için alttaki kontrolleri kullanabilirsiniz.
+          Video otomatik olarak yüklenir. Okul internetinde engel olursa alttaki <strong>Dosyadan Video Seç</strong> butonuyla USB bellekteki videoyu açabilirsiniz.
         </p>
 
         <div class="video-wrapper" id="videoContainer">
-          <video id="mainVideo" controls preload="metadata">
+          <video id="mainVideo" controls preload="metadata" playsinline>
+            <source src="https://github.com/Hxllreys/a-af/releases/download/v1.0/video.mp4" type="video/mp4" />
             <source src="./video.mp4" type="video/mp4" />
             Tarayıcınız video etiketini desteklemiyor.
           </video>
@@ -707,4 +183,92 @@
           </div>
           <div class="mini-card">
             <h3>Top (Gûy)</h3>
-            <p>Eski dönemlerde sıkıştırılmış keçe, deri veya hafif söğüt ağacı
+            <p>Eski dönemlerde sıkıştırılmış keçe, deri veya hafif söğüt ağacı kökünden oyularak yapılırdı. Atların zarar görmemesi için hafif ama dayanıklı seçilirdi.</p>
+          </div>
+          <div class="mini-card">
+            <h3>Saha ve Takımlar</h3>
+            <p>Geniş düz arazilerde oynanır. İki takım halinde dörder veya altışar atlı süvari, topu karşı takımın iki dikili taş veya direkten oluşan kalesinden geçirmeye çalışır.</p>
+          </div>
+          <div class="mini-card">
+            <h3>Binicilik Disiplini</h3>
+            <p>Oyuncular dörtnala giderken tek elleriyle dizginleri tutar, diğer ellerindeki çevgân sopasıyla yerdeki topa isabetli vuruşlar yapar.</p>
+          </div>
+          <div class="mini-card">
+            <h3>Temel Yasaklar</h3>
+            <p>Rakip atın önünü tehlikeli biçimde kesmek, rakibe sopayla vurmak ve atı kasten sıkıştırmak oyunun centilmenlik kurallarına aykırıdır.</p>
+          </div>
+          <div class="mini-card">
+            <h3>Süre ve Devreler</h3>
+            <p>Atların yorulmaması için oyun kısa devrelere (günümüzde "chukka" denir) bölünür ve devre aralarında dinlenmiş yedek atlara geçilir.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLAYT 5: TARİHİ ÖNEMİ -->
+    <section class="slide" id="slide-4">
+      <div class="card">
+        <h2>Türk Tarihinde ve Kaynaklarda Çevgen</h2>
+        <div class="grid-3">
+          <div class="mini-card">
+            <h3>Divânu Lügâti't-Türk</h3>
+            <p>Kaşgarlı Mahmud, 11. yüzyılda yazdığı eserinde <strong>"çögen"</strong> kelimesini ve at üzerinde sopayla topa vurularak oynanan bu oyunu açıkça kaydetmiştir.</p>
+          </div>
+          <div class="mini-card">
+            <h3>Karahanlı ve Selçuklu Dönemi</h3>
+            <p>Hükümdarlar ve devlet erkanı arasında hem bir diplomasi hem de tören sporu olarak oynanmış; saray meydanları özel çevgen alanları olarak düzenlenmiştir.</p>
+          </div>
+          <div class="mini-card">
+            <h3>Dünyaya Yayılışı</h3>
+            <p>Türkler, İran ve Hindistan coğrafyasında yüzyıllarca oynanan bu oyun, 19. yüzyılda İngiliz subaylar tarafından Hindistan'da görülerek modern <strong>Polo</strong> adıyla dünyaya tanıtılmıştır.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLAYT 6: SINIF TESTİ (3 SORU) -->
+    <section class="slide" id="slide-5">
+      <div class="card">
+        <h2>Sınıf İçi Değerlendirme Testi</h2>
+        <p>Sunum sonunda sınıfla birlikte soruları yanıtlayabilirsiniz. Doğru şık yeşil renkle vurgulanır.</p>
+
+        <div class="quiz-item">
+          <strong>1. Çevgen oyununun günümüz modern sporlarındaki karşılığı nedir?</strong>
+          <div class="quiz-options">
+            <button class="opt-btn" data-correct="false">A) Cirit</button>
+            <button class="opt-btn" data-correct="true">B) Polo</button>
+            <button class="opt-btn" data-correct="false">C) Kriket</button>
+            <button class="opt-btn" data-correct="false">D) Ragbi</button>
+          </div>
+        </div>
+
+        <div class="quiz-item">
+          <strong>2. Kaşgarlı Mahmud'un 11. yüzyılda yazdığı ve oyundan "çögen" olarak bahsettiği ünlü eser hangisidir?</strong>
+          <div class="quiz-options">
+            <button class="opt-btn" data-correct="false">A) Kutadgu Bilig</button>
+            <button class="opt-btn" data-correct="false">B) Atabetü'l-Hakayık</button>
+            <button class="opt-btn" data-correct="true">C) Divânu Lügâti't-Türk</button>
+            <button class="opt-btn" data-correct="false">D) Dede Korkut Hikâyeleri</button>
+          </div>
+        </div>
+
+        <div class="quiz-item">
+          <strong>3. Eski Türklerde Çevgen oyununun en önemli askeri faydası aşağıdakilerden hangisidir?</strong>
+          <div class="quiz-options">
+            <button class="opt-btn" data-correct="true">A) Dörtnala at sürerken denge ve silah/sopa kullanma hakimiyeti kazandırması</button>
+            <button class="opt-btn" data-correct="false">B) Kale kuşatmalarında mancınık kullanımını öğretmesi</button>
+            <button class="opt-btn" data-correct="false">C) Deniz savaşlarında kürek çekme hızını artırması</button>
+            <button class="opt-btn" data-correct="false">D) Yaya okçuların nişan alma süresini kısaltması</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    ÇEVGEN • ATA SPORU SUNUM SİSTEMİ
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
