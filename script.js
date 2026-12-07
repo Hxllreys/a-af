@@ -1,3 +1,21 @@
+// --- CİHAZ / EKRAN TİPİ GÖSTERGESİ ---
+const deviceBadge = document.getElementById("deviceBadge");
+
+function updateDeviceBadge() {
+  if (!deviceBadge) return;
+  const w = window.innerWidth;
+  if (w >= 1025) {
+    deviceBadge.textContent = "Akıllı Tahta / Geniş Ekran Modu";
+  } else if (w > 720) {
+    deviceBadge.textContent = "Tablet Düzeni";
+  } else {
+    deviceBadge.textContent = "Mobil Düzen";
+  }
+}
+
+updateDeviceBadge();
+window.addEventListener("resize", updateDeviceBadge);
+
 // --- SEKME GEÇİŞLERİ ---
 const tabBtns = document.querySelectorAll(".tab-btn");
 const slides = document.querySelectorAll(".slide");
@@ -25,16 +43,8 @@ document.getElementById("fullscreenBtn").addEventListener("click", () => {
 
 // --- VİDEO YÜKLEME ---
 const videoContainer = document.getElementById("videoContainer");
-const videoFileInput = document.getElementById("videoFileInput");
 const videoUrlInput = document.getElementById("videoUrlInput");
 const loadUrlBtn = document.getElementById("loadUrlBtn");
-
-videoFileInput.addEventListener("change", (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const url = URL.createObjectURL(file);
-  videoContainer.innerHTML = `<video controls autoplay src="${url}"></video>`;
-});
 
 loadUrlBtn.addEventListener("click", () => {
   const raw = videoUrlInput.value.trim();
@@ -44,7 +54,7 @@ loadUrlBtn.addEventListener("click", () => {
   if (ytMatch) ytId = ytMatch[1];
 
   if (ytId) {
-    videoContainer.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+    videoContainer.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
   } else {
     videoContainer.innerHTML = `<video controls autoplay src="${raw}"></video>`;
   }

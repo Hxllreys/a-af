@@ -20,7 +20,7 @@
         <h1>ÇEVGEN</h1>
         <div class="status-pill">
           <span class="status-dot"></span>
-          <span>Ata Sporu • Sunum Modu</span>
+          <span id="deviceBadge">Ata Sporu • Sunum Modu</span>
         </div>
       </div>
     </div>
@@ -88,8 +88,8 @@
           <span>HD</span>
         </div>
 
-        <h2 style="text-align:center;">Çevgen Tanıtım Videosu</h2>
-        <p style="text-align:center; max-width:680px; margin:0 auto 20px;">
+        <h2 class="centered-title">Çevgen Tanıtım Videosu</h2>
+        <p class="centered-desc">
           Video site üzerinden doğrudan oynatılır; akıllı tahtaya dosya indirmeye gerek kalmaz.
         </p>
 
@@ -114,17 +114,17 @@
     <section class="slide" id="slide-2">
       <div class="card">
         <div class="scoreboard">
-          <div class="team-score" style="color:var(--team-red);">
+          <div class="team-score team-red-text">
             <span>KIZIL ATLI (WASD + Boşluk)</span>
             <span class="score-num" id="scoreRed">0</span>
           </div>
 
-          <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+          <div class="match-actions">
             <button class="btn-secondary" id="toggleBotBtn">Bot Rakip: KAPALI</button>
             <button class="btn" id="resetMatchBtn">Maçı Sıfırla</button>
           </div>
 
-          <div class="team-score" style="color:var(--team-blue);">
+          <div class="team-score team-blue-text">
             <span class="score-num" id="scoreBlue">0</span>
             <span>GÖK ATLI (Ok Tuşları + Enter)</span>
           </div>
@@ -136,9 +136,9 @@
 
         <div class="touch-pads">
           <div class="pad-box">
-            <div>
-              <strong style="color:var(--team-red);">Kızıl Atlı Kontrol</strong>
-              <div style="font-size:0.8rem; color:var(--text-muted);">Tahtadan dokunarak yönlendir</div>
+            <div class="pad-label">
+              <strong class="team-red-text">Kızıl Atlı Kontrol</strong>
+              <div class="pad-hint">Dokunarak yönlendir</div>
             </div>
             <div class="dpad">
               <div></div>
@@ -148,11 +148,11 @@
               <button data-key="KeyS">▼</button>
               <button data-key="KeyD">▶</button>
             </div>
-            <button class="shoot-btn" style="border-color:var(--team-red); color:var(--team-red);" data-shoot="red">VUR</button>
+            <button class="shoot-btn red-shoot" data-shoot="red">VUR</button>
           </div>
 
           <div class="pad-box">
-            <button class="shoot-btn" style="border-color:var(--team-blue); color:var(--team-blue);" data-shoot="blue">VUR</button>
+            <button class="shoot-btn blue-shoot" data-shoot="blue">VUR</button>
             <div class="dpad">
               <div></div>
               <button data-key="ArrowUp">▲</button>
@@ -161,9 +161,9 @@
               <button data-key="ArrowDown">▼</button>
               <button data-key="ArrowRight">▶</button>
             </div>
-            <div style="text-align:right;">
-              <strong style="color:var(--team-blue);">Gök Atlı Kontrol</strong>
-              <div style="font-size:0.8rem; color:var(--text-muted);">2. Oyuncu veya Bot</div>
+            <div class="pad-label pad-label-right">
+              <strong class="team-blue-text">Gök Atlı Kontrol</strong>
+              <div class="pad-hint">2. Oyuncu veya Bot</div>
             </div>
           </div>
         </div>
