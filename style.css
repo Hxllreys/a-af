@@ -1,627 +1,366 @@
-:root {
-  --bg-void: #050506;
-  --bg-surface: rgba(16, 17, 20, 0.82);
-  --bg-card: rgba(24, 26, 30, 0.72);
-  --bg-pill: rgba(255, 255, 255, 0.04);
-  --border-subtle: rgba(255, 255, 255, 0.11);
-  --border-strong: rgba(255, 255, 255, 0.28);
-  --text-primary: #ffffff;
-  --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
-  --accent-white: #f4f4f5;
-  --accent-green: #22c55e;
-  --team-red: #f87171;
-  --team-blue: #60a5fa;
-}
+// --- CİHAZ / EKRAN TİPİ GÖSTERGESİ ---
+const deviceBadge = document.getElementById("deviceBadge");
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  user-select: none;
-}
-
-body {
-  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  background-color: var(--bg-void);
-  background-image:
-    radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,0.45) 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 28% 64%, rgba(255,255,255,0.3) 50%, transparent 100%),
-    radial-gradient(1px 1px at 74% 22%, rgba(255,255,255,0.4) 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 86% 78%, rgba(255,255,255,0.35) 50%, transparent 100%),
-    radial-gradient(1px 1px at 48% 42%, rgba(255,255,255,0.25) 50%, transparent 100%),
-    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.06) 0%, transparent 58%),
-    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 64px 64px, 64px 64px;
-  color: var(--text-primary);
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  overflow-x: hidden;
-}
-
-header {
-  background: rgba(5, 5, 6, 0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--border-subtle);
-  padding: 12px 24px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.brand-logo {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: var(--bg-pill);
-  border: 1px solid var(--border-strong);
-  display: grid;
-  place-items: center;
-  box-shadow: 0 0 20px rgba(255, 255, 255, 0.07);
-  flex-shrink: 0;
-}
-
-.brand h1 {
-  font-size: 1.12rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  color: var(--text-primary);
-}
-
-.status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 2px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--bg-pill);
-  border: 1px solid var(--border-subtle);
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-}
-
-.status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent-green);
-  box-shadow: 0 0 8px var(--accent-green);
-}
-
-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  background: rgba(255, 255, 255, 0.03);
-  padding: 4px;
-  border-radius: 12px;
-  border: 1px solid var(--border-subtle);
-}
-
-.tab-btn {
-  background: transparent;
-  color: var(--text-secondary);
-  border: 1px solid transparent;
-  padding: 8px 13px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 0.86rem;
-  font-weight: 500;
-  transition: all 0.2s ease;
-}
-
-.tab-btn:hover {
-  color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.tab-btn.active {
-  background: var(--accent-white);
-  color: #050506;
-  font-weight: 700;
-  box-shadow: 0 0 18px rgba(255, 255, 255, 0.22);
-}
-
-.fs-btn {
-  background: var(--bg-pill);
-  color: var(--text-primary);
-  border: 1px solid var(--border-strong);
-  padding: 8px 15px;
-  border-radius: 10px;
-  cursor: pointer;
-  font-size: 0.84rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  transition: all 0.2s ease;
-}
-
-.fs-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-}
-
-main {
-  flex: 1;
-  max-width: 1320px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 24px;
-}
-
-.slide {
-  display: none;
-  animation: fadeIn 0.28s ease;
-}
-
-.slide.active {
-  display: block;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.card {
-  background: var(--bg-surface);
-  backdrop-filter: blur(12px);
-  border: 1px solid var(--border-subtle);
-  border-radius: 20px;
-  padding: 28px;
-  margin-bottom: 18px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
-}
-
-.top-spec-bar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 14px;
-  padding: 9px 16px;
-  margin-bottom: 22px;
-  border-radius: 999px;
-  background: var(--bg-pill);
-  border: 1px solid var(--border-subtle);
-  font-size: 0.74rem;
-  letter-spacing: 0.13em;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-}
-
-.hero-grid {
-  display: grid;
-  grid-template-columns: 1.35fr 1fr;
-  gap: 26px;
-  align-items: center;
-}
-
-h2 {
-  font-size: 1.9rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
-  margin-bottom: 14px;
-}
-
-.centered-title {
-  text-align: center;
-}
-
-.centered-desc {
-  text-align: center;
-  max-width: 680px;
-  margin: 0 auto 20px;
-}
-
-h3 {
-  font-size: 1.08rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: 10px;
-}
-
-p {
-  line-height: 1.68;
-  font-size: 1rem;
-  color: var(--text-secondary);
-  margin-bottom: 12px;
-}
-
-p strong {
-  color: var(--text-primary);
-  font-weight: 600;
-}
-
-.pill-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 16px;
-}
-
-.pill {
-  background: var(--bg-pill);
-  border: 1px solid var(--border-subtle);
-  padding: 8px 15px;
-  border-radius: 999px;
-  font-size: 0.82rem;
-  color: var(--text-primary);
-}
-
-.grid-3 {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin-top: 16px;
-}
-
-.mini-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: 16px;
-  padding: 20px;
-}
-
-/* Video */
-.video-wrapper {
-  background: #000;
-  border-radius: 18px;
-  overflow: hidden;
-  border: 1px solid var(--border-strong);
-  aspect-ratio: 16 / 9;
-  max-height: 540px;
-  margin: 0 auto 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.video-wrapper iframe,
-.video-wrapper video {
-  width: 100%;
-  height: 100%;
-  border: none;
-}
-
-.video-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
-  justify-content: center;
-}
-
-.btn {
-  background: var(--accent-white);
-  color: #050506;
-  border: 1px solid var(--accent-white);
-  padding: 11px 20px;
-  border-radius: 999px;
-  font-weight: 700;
-  font-size: 0.88rem;
-  cursor: pointer;
-}
-
-.btn-secondary {
-  background: var(--bg-pill);
-  color: var(--text-primary);
-  border: 1px solid var(--border-strong);
-  padding: 11px 18px;
-  border-radius: 999px;
-  font-weight: 600;
-  font-size: 0.88rem;
-  cursor: pointer;
-}
-
-input[type="text"] {
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text-primary);
-  border: 1px solid var(--border-subtle);
-  padding: 11px 16px;
-  border-radius: 999px;
-  min-width: 260px;
-  outline: none;
-}
-
-/* VS Simülasyon */
-.scoreboard {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: 16px;
-  padding: 12px 20px;
-  margin-bottom: 14px;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.team-score {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.95rem;
-  font-weight: 700;
-}
-
-.team-red-text { color: var(--team-red); }
-.team-blue-text { color: var(--team-blue); }
-
-.match-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.score-num {
-  font-size: 1.75rem;
-  padding: 2px 14px;
-  border-radius: 10px;
-  background: #050506;
-  border: 1px solid var(--border-subtle);
-  color: var(--text-primary);
-}
-
-.canvas-box {
-  width: 100%;
-  border-radius: 16px;
-  overflow: hidden;
-  border: 1px solid var(--border-strong);
-  background: #0c0e11;
-}
-
-canvas {
-  display: block;
-  width: 100%;
-  height: auto;
-  touch-action: none;
-}
-
-.touch-pads {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  margin-top: 14px;
-}
-
-.pad-box {
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: 16px;
-  padding: 12px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.pad-hint {
-  font-size: 0.78rem;
-  color: var(--text-muted);
-}
-
-.pad-label-right {
-  text-align: right;
-}
-
-.dpad {
-  display: grid;
-  grid-template-columns: repeat(3, 42px);
-  grid-template-rows: repeat(2, 42px);
-  gap: 5px;
-}
-
-.dpad button, .shoot-btn {
-  background: #090a0c;
-  color: var(--text-primary);
-  border: 1px solid var(--border-strong);
-  border-radius: 10px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.dpad button:active, .shoot-btn:active {
-  background: var(--accent-white);
-  color: #050506;
-}
-
-.shoot-btn {
-  padding: 14px 18px;
-  border-radius: 999px;
-}
-
-.red-shoot { border-color: var(--team-red); color: var(--team-red); }
-.blue-shoot { border-color: var(--team-blue); color: var(--team-blue); }
-
-/* Test */
-.quiz-item {
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: 16px;
-  padding: 18px;
-  margin-bottom: 14px;
-}
-
-.quiz-options {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 12px;
-}
-
-.opt-btn {
-  text-align: left;
-  background: #090a0c;
-  color: var(--text-secondary);
-  border: 1px solid var(--border-subtle);
-  padding: 12px 14px;
-  border-radius: 12px;
-  cursor: pointer;
-  font-size: 0.94rem;
-}
-
-.opt-btn.correct {
-  background: rgba(34, 197, 94, 0.16);
-  border-color: #22c55e;
-  color: #ffffff;
-  font-weight: 600;
-}
-
-.opt-btn.wrong {
-  background: rgba(239, 68, 68, 0.16);
-  border-color: #ef4444;
-  color: #fca5a5;
-}
-
-footer {
-  text-align: center;
-  padding: 16px;
-  color: var(--text-muted);
-  font-size: 0.76rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  border-top: 1px solid var(--border-subtle);
-}
-
-/* =========================================================
-   1) AKILLI TAHTA & GENİŞ EKRAN DÜZENİ (1025px ve üzeri)
-   ========================================================= */
-@media (min-width: 1025px) {
-  header {
-    padding: 14px 36px;
-  }
-  .tab-btn {
-    padding: 10px 16px;
-    font-size: 0.94rem;
-  }
-  .fs-btn {
-    padding: 10px 20px;
-    font-size: 0.92rem;
-  }
-  main {
-    padding: 28px 36px;
-  }
-  h2 {
-    font-size: 2.15rem;
-  }
-  p {
-    font-size: 1.06rem;
-  }
-  .dpad {
-    grid-template-columns: repeat(3, 52px);
-    grid-template-rows: repeat(2, 52px);
-  }
-  .shoot-btn {
-    padding: 18px 26px;
-    font-size: 1rem;
+function updateDeviceBadge() {
+  if (!deviceBadge) return;
+  const w = window.innerWidth;
+  if (w >= 1025) {
+    deviceBadge.textContent = "Akıllı Tahta / Geniş Ekran Modu";
+  } else if (w > 720) {
+    deviceBadge.textContent = "Tablet Düzeni";
+  } else {
+    deviceBadge.textContent = "Mobil Düzen";
   }
 }
 
-/* =========================================================
-   2) TABLET DÜZENİ (721px - 1024px)
-   ========================================================= */
-@media (max-width: 1024px) and (min-width: 721px) {
-  .hero-grid {
-    grid-template-columns: 1fr;
-  }
-  .grid-3 {
-    grid-template-columns: repeat(2, 1fr);
+updateDeviceBadge();
+window.addEventListener("resize", updateDeviceBadge);
+
+// --- SEKME GEÇİŞLERİ ---
+const tabBtns = document.querySelectorAll(".tab-btn");
+const slides = document.querySelectorAll(".slide");
+let currentTab = 0;
+
+function switchTab(index) {
+  if (index < 0 || index >= slides.length) return;
+  currentTab = index;
+  tabBtns.forEach((btn, i) => btn.classList.toggle("active", i === index));
+  slides.forEach((s, i) => s.classList.toggle("active", i === index));
+  if (currentTab === 2) {
+    renderScene();
   }
 }
 
-/* =========================================================
-   3) TELEFON DÜZENİ (720px ve altı)
-   ========================================================= */
-@media (max-width: 720px) {
-  header {
-    padding: 10px 14px;
-    gap: 10px;
+tabBtns.forEach((btn) => {
+  btn.addEventListener("click", () => switchTab(Number(btn.dataset.tab)));
+});
+
+// Tam Ekran
+document.getElementById("fullscreenBtn").addEventListener("click", () => {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen().catch(() => {});
   }
-  .brand h1 {
-    font-size: 1rem;
-  }
-  nav {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 6px;
-  }
-  .tab-btn {
-    padding: 9px 10px;
-    font-size: 0.82rem;
-    text-align: center;
-  }
-  .fs-btn {
-    padding: 7px 12px;
-    font-size: 0.78rem;
-  }
-  main {
-    padding: 14px 12px;
-  }
-  .card {
-    padding: 18px 14px;
-    border-radius: 16px;
-  }
-  h2 {
-    font-size: 1.38rem;
-  }
-  p {
-    font-size: 0.94rem;
-  }
-  .hero-grid,
-  .grid-3,
-  .touch-pads,
-  .quiz-options {
-    grid-template-columns: 1fr;
-  }
-  .top-spec-bar {
-    border-radius: 14px;
-    gap: 8px;
-    font-size: 0.68rem;
-    letter-spacing: 0.08em;
-  }
-  .scoreboard {
-    flex-direction: column;
-    align-items: stretch;
-    text-align: center;
-    padding: 12px;
-  }
-  .team-score {
-    justify-content: space-between;
-    font-size: 0.86rem;
-  }
-  .pad-box {
-    flex-direction: column;
-    gap: 10px;
-    text-align: center;
-  }
-  .pad-label-right {
-    text-align: center;
-  }
-  .shoot-btn {
-    width: 100%;
-  }
-  input[type="text"],
-  .video-controls .btn {
-    width: 100%;
-    min-width: 0;
+});
+
+// --- TEST ETKİLEŞİMİ ---
+document.querySelectorAll(".opt-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const parent = btn.parentElement;
+    parent.querySelectorAll(".opt-btn").forEach((b) => {
+      b.classList.remove("correct", "wrong");
+      if (b.dataset.correct === "true") b.classList.add("correct");
+    });
+    if (btn.dataset.correct !== "true") {
+      btn.classList.add("wrong");
+    }
+  });
+});
+
+// --- 2 ATLI VS ÇEVGEN SİMÜLASYONU ---
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+const keys = {};
+let botEnabled = false;
+let scoreRed = 0;
+let scoreBlue = 0;
+let goalBannerTimer = 0;
+let goalText = "";
+
+const redHorse = { x: 220, y: 240, vx: 0, vy: 0, dir: 1, swing: 0 };
+const blueHorse = { x: 780, y: 240, vx: 0, vy: 0, dir: -1, swing: 0 };
+const ball = { x: 500, y: 240, vx: 0, vy: 0, r: 14 };
+
+function createHorseImage(coatColor, riderColor, accentColor) {
+  const svg = `
+  <svg xmlns="http://www.w3.org/2000/svg" width="120" height="96" viewBox="0 0 120 96">
+    <ellipse cx="58" cy="84" rx="34" ry="7" fill="rgba(0,0,0,0.65)"/>
+    <path d="M35 62 L26 82 M45 64 L42 84 M72 62 L78 83 M82 60 L92 80" stroke="#e4e4e7" stroke-width="5" stroke-linecap="round"/>
+    <path d="M26 44 Q10 42 12 64 Q18 58 28 54" fill="#a1a1aa"/>
+    <ellipse cx="58" cy="52" rx="30" ry="16" fill="${coatColor}" stroke="#ffffff" stroke-width="2.5"/>
+    <path d="M78 46 L94 24 L108 32 L100 42 L86 54 Z" fill="${coatColor}" stroke="#ffffff" stroke-width="2.5"/>
+    <path d="M78 42 Q84 28 93 23" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+    <rect x="49" y="22" width="18" height="24" rx="6" fill="${riderColor}" stroke="#ffffff" stroke-width="2"/>
+    <circle cx="58" cy="14" r="8" fill="#f4f4f5" stroke="#09090b" stroke-width="1.5"/>
+    <path d="M49 12 Q58 2 67 12 Z" fill="${accentColor}" stroke="#09090b" stroke-width="1.5"/>
+  </svg>`;
+  const img = new Image();
+  img.onload = () => {
+    if (currentTab === 2) renderScene();
+  };
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  return img;
+}
+
+const redHorseImg = createHorseImage("#7f1d1d", "#ef4444", "#ffffff");
+const blueHorseImg = createHorseImage("#1e3a8a", "#60a5fa", "#ffffff");
+
+function resetPositions() {
+  redHorse.x = 220; redHorse.y = 240; redHorse.vx = 0; redHorse.vy = 0; redHorse.dir = 1;
+  blueHorse.x = 780; blueHorse.y = 240; blueHorse.vx = 0; blueHorse.vy = 0; blueHorse.dir = -1;
+  ball.x = 500; ball.y = 240; ball.vx = 0; ball.vy = 0;
+}
+
+function swingMallet(horse) {
+  horse.swing = 14;
+  const hitX = horse.x + horse.dir * 38;
+  const hitY = horse.y + 10;
+  const dx = ball.x - hitX;
+  const dy = ball.y - hitY;
+  const dist = Math.hypot(dx, dy);
+  if (dist < 66) {
+    const angle = Math.atan2(dy, dx);
+    ball.vx = Math.cos(angle) * 11.5 + horse.dir * 4;
+    ball.vy = Math.sin(angle) * 11.5;
   }
 }
+
+window.addEventListener("keydown", (e) => {
+  keys[e.code] = true;
+  if (currentTab === 2) {
+    if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) {
+      e.preventDefault();
+    }
+    if (e.code === "Space") swingMallet(redHorse);
+    if (e.code === "Enter") swingMallet(blueHorse);
+  } else {
+    if (e.code === "ArrowRight") switchTab(currentTab + 1);
+    if (e.code === "ArrowLeft") switchTab(currentTab - 1);
+  }
+});
+
+window.addEventListener("keyup", (e) => {
+  keys[e.code] = false;
+});
+
+document.querySelectorAll("[data-key]").forEach((btn) => {
+  const k = btn.dataset.key;
+  const press = (e) => { e.preventDefault(); keys[k] = true; };
+  const release = (e) => { e.preventDefault(); keys[k] = false; };
+  btn.addEventListener("mousedown", press);
+  btn.addEventListener("mouseup", release);
+  btn.addEventListener("mouseleave", release);
+  btn.addEventListener("touchstart", press);
+  btn.addEventListener("touchend", release);
+});
+
+document.querySelectorAll("[data-shoot]").forEach((btn) => {
+  const action = (e) => {
+    e.preventDefault();
+    if (btn.dataset.shoot === "red") swingMallet(redHorse);
+    else swingMallet(blueHorse);
+  };
+  btn.addEventListener("mousedown", action);
+  btn.addEventListener("touchstart", action);
+});
+
+document.getElementById("toggleBotBtn").addEventListener("click", (e) => {
+  botEnabled = !botEnabled;
+  e.target.textContent = `Bot Rakip: ${botEnabled ? "AÇIK" : "KAPALI"}`;
+});
+
+document.getElementById("resetMatchBtn").addEventListener("click", () => {
+  scoreRed = 0;
+  scoreBlue = 0;
+  document.getElementById("scoreRed").textContent = "0";
+  document.getElementById("scoreBlue").textContent = "0";
+  resetPositions();
+  renderScene();
+});
+
+function updateSimulation() {
+  const accel = 0.55;
+  const friction = 0.91;
+
+  if (keys["KeyW"]) redHorse.vy -= accel;
+  if (keys["KeyS"]) redHorse.vy += accel;
+  if (keys["KeyA"]) { redHorse.vx -= accel; redHorse.dir = -1; }
+  if (keys["KeyD"]) { redHorse.vx += accel; redHorse.dir = 1; }
+
+  if (botEnabled) {
+    const targetX = ball.x + 35;
+    const targetY = ball.y;
+    const dx = targetX - blueHorse.x;
+    const dy = targetY - blueHorse.y;
+    const d = Math.hypot(dx, dy);
+    if (d > 10) {
+      blueHorse.vx += (dx / d) * 0.42;
+      blueHorse.vy += (dy / d) * 0.42;
+      blueHorse.dir = dx < 0 ? -1 : 1;
+    }
+    if (Math.hypot(ball.x - blueHorse.x, ball.y - blueHorse.y) < 58 && blueHorse.swing === 0) {
+      blueHorse.dir = -1;
+      swingMallet(blueHorse);
+    }
+  } else {
+    if (keys["ArrowUp"]) blueHorse.vy -= accel;
+    if (keys["ArrowDown"]) blueHorse.vy += accel;
+    if (keys["ArrowLeft"]) { blueHorse.vx -= accel; blueHorse.dir = -1; }
+    if (keys["ArrowRight"]) { blueHorse.vx += accel; blueHorse.dir = 1; }
+  }
+
+  [redHorse, blueHorse].forEach((h) => {
+    h.vx *= friction;
+    h.vy *= friction;
+    h.x += h.vx;
+    h.y += h.vy;
+    h.x = Math.max(65, Math.min(canvas.width - 65, h.x));
+    h.y = Math.max(55, Math.min(canvas.height - 55, h.y));
+    if (h.swing > 0) h.swing--;
+
+    const dist = Math.hypot(ball.x - h.x, ball.y - h.y);
+    if (dist < 40) {
+      const ang = Math.atan2(ball.y - h.y, ball.x - h.x);
+      ball.vx += Math.cos(ang) * 1.4;
+      ball.vy += Math.sin(ang) * 1.4;
+    }
+  });
+
+  ball.vx *= 0.965;
+  ball.vy *= 0.965;
+  ball.x += ball.vx;
+  ball.y += ball.vy;
+
+  if (ball.y < 30) { ball.y = 30; ball.vy *= -0.8; }
+  if (ball.y > canvas.height - 30) { ball.y = canvas.height - 30; ball.vy *= -0.8; }
+
+  const inGoalMouth = ball.y > 165 && ball.y < 315;
+
+  if (ball.x < 42) {
+    if (inGoalMouth) {
+      scoreBlue++;
+      document.getElementById("scoreBlue").textContent = scoreBlue;
+      goalText = "GÖK ATLI GOL ATTI";
+      goalBannerTimer = 90;
+      resetPositions();
+    } else {
+      ball.x = 42;
+      ball.vx *= -0.8;
+    }
+  }
+
+  if (ball.x > canvas.width - 42) {
+    if (inGoalMouth) {
+      scoreRed++;
+      document.getElementById("scoreRed").textContent = scoreRed;
+      goalText = "KIZIL ATLI GOL ATTI";
+      goalBannerTimer = 90;
+      resetPositions();
+    } else {
+      ball.x = canvas.width - 42;
+      ball.vx *= -0.8;
+    }
+  }
+
+  if (goalBannerTimer > 0) goalBannerTimer--;
+}
+
+function drawField() {
+  ctx.fillStyle = "#111317";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+  ctx.lineWidth = 1.5;
+  for (let x = 0; x < canvas.width; x += 50) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+  }
+  for (let y = 0; y < canvas.height; y += 50) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+  }
+
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(40, 20, canvas.width - 80, canvas.height - 40);
+
+  ctx.beginPath();
+  ctx.moveTo(canvas.width / 2, 20);
+  ctx.lineTo(canvas.width / 2, canvas.height - 20);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(canvas.width / 2, canvas.height / 2, 70, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Sol Kale (Gök Atlı'nın hedefi)
+  ctx.fillStyle = "rgba(96, 165, 250, 0.25)";
+  ctx.fillRect(6, 165, 34, 150);
+  ctx.strokeStyle = "#60a5fa";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(6, 165, 34, 150);
+
+  // Sağ Kale (Kızıl Atlı'nın hedefi)
+  ctx.fillStyle = "rgba(248, 113, 113, 0.25)";
+  ctx.fillRect(canvas.width - 40, 165, 34, 150);
+  ctx.strokeStyle = "#f87171";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(canvas.width - 40, 165, 34, 150);
+}
+
+function drawHorse(horse, img) {
+  ctx.save();
+  ctx.translate(horse.x, horse.y);
+  ctx.scale(horse.dir, 1);
+
+  ctx.save();
+  const angle = horse.swing > 0 ? -0.9 : 0.35;
+  ctx.rotate(angle);
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(8, -8);
+  ctx.lineTo(36, 36);
+  ctx.lineTo(48, 34);
+  ctx.stroke();
+  ctx.restore();
+
+  if (img.complete && img.naturalWidth > 0) {
+    ctx.drawImage(img, -64, -54, 128, 102);
+  }
+  ctx.restore();
+}
+
+function drawBall() {
+  ctx.save();
+  ctx.shadowColor = "rgba(255, 255, 255, 0.9)";
+  ctx.shadowBlur = 18;
+  ctx.beginPath();
+  ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "#09090b";
+  ctx.stroke();
+  ctx.restore();
+}
+
+function renderScene() {
+  drawField();
+  drawBall();
+  drawHorse(redHorse, redHorseImg);
+  drawHorse(blueHorse, blueHorseImg);
+
+  if (goalBannerTimer > 0) {
+    ctx.fillStyle = "rgba(5, 5, 6, 0.92)";
+    ctx.fillRect(240, 195, 520, 80);
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(240, 195, 520, 80);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "700 28px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(goalText, canvas.width / 2, 244);
+  }
+}
+
+function gameLoop() {
+  if (currentTab === 2) {
+    updateSimulation();
+    renderScene();
+  }
+  requestAnimationFrame(gameLoop);
+}
+
+renderScene();
+gameLoop();
