@@ -26,6 +26,9 @@ function switchTab(index) {
   currentTab = index;
   tabBtns.forEach((btn, i) => btn.classList.toggle("active", i === index));
   slides.forEach((s, i) => s.classList.toggle("active", i === index));
+  if (currentTab === 2) {
+    renderScene();
+  }
 }
 
 tabBtns.forEach((btn) => {
@@ -65,31 +68,35 @@ let scoreRed = 0;
 let scoreBlue = 0;
 let goalBannerTimer = 0;
 let goalText = "";
+let lastFrameTime = performance.now();
 
 const redHorse = { x: 220, y: 240, vx: 0, vy: 0, dir: 1, swing: 0 };
 const blueHorse = { x: 780, y: 240, vx: 0, vy: 0, dir: -1, swing: 0 };
-const ball = { x: 500, y: 240, vx: 0, vy: 0, r: 12 };
+const ball = { x: 500, y: 240, vx: 0, vy: 0, r: 14 };
 
 function createHorseImage(coatColor, riderColor, accentColor) {
   const svg = `
   <svg xmlns="http://www.w3.org/2000/svg" width="120" height="96" viewBox="0 0 120 96">
-    <ellipse cx="58" cy="84" rx="34" ry="7" fill="rgba(0,0,0,0.55)"/>
-    <path d="M35 62 L26 82 M45 64 L42 84 M72 62 L78 83 M82 60 L92 80" stroke="#18181b" stroke-width="5" stroke-linecap="round"/>
-    <path d="M26 44 Q10 42 12 64 Q18 58 28 54" fill="#09090b"/>
-    <ellipse cx="58" cy="52" rx="30" ry="16" fill="${coatColor}" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/>
-    <path d="M78 46 L94 24 L108 32 L100 42 L86 54 Z" fill="${coatColor}" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/>
-    <path d="M78 42 Q84 28 93 23" stroke="#09090b" stroke-width="5" stroke-linecap="round"/>
-    <rect x="49" y="22" width="18" height="24" rx="6" fill="${riderColor}" stroke="#ffffff" stroke-width="1.5"/>
-    <circle cx="58" cy="14" r="8" fill="#e4e4e7" stroke="#09090b" stroke-width="1.5"/>
+    <ellipse cx="58" cy="84" rx="34" ry="7" fill="rgba(0,0,0,0.65)"/>
+    <path d="M35 62 L26 82 M45 64 L42 84 M72 62 L78 83 M82 60 L92 80" stroke="#e4e4e7" stroke-width="5" stroke-linecap="round"/>
+    <path d="M26 44 Q10 42 12 64 Q18 58 28 54" fill="#a1a1aa"/>
+    <ellipse cx="58" cy="52" rx="30" ry="16" fill="${coatColor}" stroke="#ffffff" stroke-width="2.5"/>
+    <path d="M78 46 L94 24 L108 32 L100 42 L86 54 Z" fill="${coatColor}" stroke="#ffffff" stroke-width="2.5"/>
+    <path d="M78 42 Q84 28 93 23" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+    <rect x="49" y="22" width="18" height="24" rx="6" fill="${riderColor}" stroke="#ffffff" stroke-width="2"/>
+    <circle cx="58" cy="14" r="8" fill="#f4f4f5" stroke="#09090b" stroke-width="1.5"/>
     <path d="M49 12 Q58 2 67 12 Z" fill="${accentColor}" stroke="#09090b" stroke-width="1.5"/>
   </svg>`;
   const img = new Image();
+  img.onload = () => {
+    if (currentTab === 2) renderScene();
+  };
   img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   return img;
 }
 
-const redHorseImg = createHorseImage("#52525b", "#ef4444", "#ffffff");
-const blueHorseImg = createHorseImage("#d4d4d8", "#3b82f6", "#ffffff");
+const redHorseImg = createHorseImage("#7f1d1d", "#ef4444", "#ffffff");
+const blueHorseImg = createHorseImage("#1e3a8a", "#60a5fa", "#ffffff");
 
 function resetPositions() {
   redHorse.x = 220; redHorse.y = 240; redHorse.vx = 0; redHorse.vy = 0; redHorse.dir = 1;
@@ -98,16 +105,16 @@ function resetPositions() {
 }
 
 function swingMallet(horse) {
-  horse.swing = 14;
+  horse.swing = 10;
   const hitX = horse.x + horse.dir * 38;
   const hitY = horse.y + 10;
   const dx = ball.x - hitX;
   const dy = ball.y - hitY;
   const dist = Math.hypot(dx, dy);
-  if (dist < 62) {
+  if (dist < 66) {
     const angle = Math.atan2(dy, dx);
-    ball.vx = Math.cos(angle) * 11.5 + horse.dir * 4;
-    ball.vy = Math.sin(angle) * 11.5;
+    ball.vx = Math.cos(angle) * 9.5 + horse.dir * 3.2;
+    ball.vy = Math.sin(angle) * 9.5;
   }
 }
 
@@ -161,11 +168,14 @@ document.getElementById("resetMatchBtn").addEventListener("click", () => {
   document.getElementById("scoreRed").textContent = "0";
   document.getElementById("scoreBlue").textContent = "0";
   resetPositions();
+  renderScene();
 });
 
-function updateSimulation() {
-  const accel = 0.55;
-  const friction = 0.91;
+function updateSimulation(dt) {
+  const step = Math.min(dt, 0.05) * 60;
+  const accel = 0.34 * step;
+  const maxSpeed = 5.2;
+  const friction = Math.pow(0.89, step);
 
   if (keys["KeyW"]) redHorse.vy -= accel;
   if (keys["KeyS"]) redHorse.vy += accel;
@@ -179,8 +189,8 @@ function updateSimulation() {
     const dy = targetY - blueHorse.y;
     const d = Math.hypot(dx, dy);
     if (d > 10) {
-      blueHorse.vx += (dx / d) * 0.42;
-      blueHorse.vy += (dy / d) * 0.42;
+      blueHorse.vx += (dx / d) * 0.25 * step;
+      blueHorse.vy += (dy / d) * 0.25 * step;
       blueHorse.dir = dx < 0 ? -1 : 1;
     }
     if (Math.hypot(ball.x - blueHorse.x, ball.y - blueHorse.y) < 58 && blueHorse.swing === 0) {
@@ -195,26 +205,32 @@ function updateSimulation() {
   }
 
   [redHorse, blueHorse].forEach((h) => {
+    const speed = Math.hypot(h.vx, h.vy);
+    if (speed > maxSpeed) {
+      h.vx = (h.vx / speed) * maxSpeed;
+      h.vy = (h.vy / speed) * maxSpeed;
+    }
     h.vx *= friction;
     h.vy *= friction;
-    h.x += h.vx;
-    h.y += h.vy;
+    h.x += h.vx * step;
+    h.y += h.vy * step;
     h.x = Math.max(65, Math.min(canvas.width - 65, h.x));
     h.y = Math.max(55, Math.min(canvas.height - 55, h.y));
-    if (h.swing > 0) h.swing--;
+    if (h.swing > 0) h.swing = Math.max(0, h.swing - step);
 
     const dist = Math.hypot(ball.x - h.x, ball.y - h.y);
-    if (dist < 38) {
+    if (dist < 40) {
       const ang = Math.atan2(ball.y - h.y, ball.x - h.x);
-      ball.vx += Math.cos(ang) * 1.4;
-      ball.vy += Math.sin(ang) * 1.4;
+      ball.vx += Math.cos(ang) * 0.9 * step;
+      ball.vy += Math.sin(ang) * 0.9 * step;
     }
   });
 
-  ball.vx *= 0.965;
-  ball.vy *= 0.965;
-  ball.x += ball.vx;
-  ball.y += ball.vy;
+  const ballFriction = Math.pow(0.962, step);
+  ball.vx *= ballFriction;
+  ball.vy *= ballFriction;
+  ball.x += ball.vx * step;
+  ball.y += ball.vy * step;
 
   if (ball.y < 30) { ball.y = 30; ball.vy *= -0.8; }
   if (ball.y > canvas.height - 30) { ball.y = canvas.height - 30; ball.vy *= -0.8; }
@@ -247,15 +263,15 @@ function updateSimulation() {
     }
   }
 
-  if (goalBannerTimer > 0) goalBannerTimer--;
+  if (goalBannerTimer > 0) goalBannerTimer = Math.max(0, goalBannerTimer - step);
 }
 
 function drawField() {
-  ctx.fillStyle = "#0b0c0e";
+  ctx.fillStyle = "#111317";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+  ctx.lineWidth = 1.5;
   for (let x = 0; x < canvas.width; x += 50) {
     ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
   }
@@ -263,8 +279,8 @@ function drawField() {
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
   }
 
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
+  ctx.lineWidth = 4;
   ctx.strokeRect(40, 20, canvas.width - 80, canvas.height - 40);
 
   ctx.beginPath();
@@ -273,18 +289,20 @@ function drawField() {
   ctx.stroke();
 
   ctx.beginPath();
-  ctx.arc(canvas.width / 2, canvas.height / 2, 65, 0, Math.PI * 2);
+  ctx.arc(canvas.width / 2, canvas.height / 2, 70, 0, Math.PI * 2);
   ctx.stroke();
 
-  ctx.fillStyle = "rgba(248, 113, 113, 0.14)";
-  ctx.fillRect(8, 165, 32, 150);
-  ctx.strokeStyle = "#f87171";
-  ctx.strokeRect(8, 165, 32, 150);
-
-  ctx.fillStyle = "rgba(96, 165, 250, 0.14)";
-  ctx.fillRect(canvas.width - 40, 165, 32, 150);
+  ctx.fillStyle = "rgba(96, 165, 250, 0.25)";
+  ctx.fillRect(6, 165, 34, 150);
   ctx.strokeStyle = "#60a5fa";
-  ctx.strokeRect(canvas.width - 40, 165, 32, 150);
+  ctx.lineWidth = 4;
+  ctx.strokeRect(6, 165, 34, 150);
+
+  ctx.fillStyle = "rgba(248, 113, 113, 0.25)";
+  ctx.fillRect(canvas.width - 40, 165, 34, 150);
+  ctx.strokeStyle = "#f87171";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(canvas.width - 40, 165, 34, 150);
 }
 
 function drawHorse(horse, img) {
@@ -296,50 +314,62 @@ function drawHorse(horse, img) {
   const angle = horse.swing > 0 ? -0.9 : 0.35;
   ctx.rotate(angle);
   ctx.strokeStyle = "#ffffff";
-  ctx.lineWidth = 3.5;
+  ctx.lineWidth = 5;
   ctx.beginPath();
   ctx.moveTo(8, -8);
-  ctx.lineTo(34, 34);
-  ctx.lineTo(44, 32);
+  ctx.lineTo(36, 36);
+  ctx.lineTo(48, 34);
   ctx.stroke();
   ctx.restore();
 
-  ctx.drawImage(img, -60, -52, 120, 96);
+  if (img.complete && img.naturalWidth > 0) {
+    ctx.drawImage(img, -64, -54, 128, 102);
+  }
   ctx.restore();
 }
 
 function drawBall() {
   ctx.save();
-  ctx.shadowColor = "rgba(255, 255, 255, 0.7)";
-  ctx.shadowBlur = 14;
+  ctx.shadowColor = "rgba(255, 255, 255, 0.9)";
+  ctx.shadowBlur = 18;
   ctx.beginPath();
   ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
   ctx.fillStyle = "#ffffff";
   ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "#09090b";
+  ctx.stroke();
   ctx.restore();
 }
 
-function gameLoop() {
-  if (currentTab === 2) {
-    updateSimulation();
-    drawField();
-    drawBall();
-    drawHorse(redHorse, redHorseImg);
-    drawHorse(blueHorse, blueHorseImg);
+function renderScene() {
+  drawField();
+  drawBall();
+  drawHorse(redHorse, redHorseImg);
+  drawHorse(blueHorse, blueHorseImg);
 
-    if (goalBannerTimer > 0) {
-      ctx.fillStyle = "rgba(5, 5, 6, 0.9)";
-      ctx.fillRect(240, 195, 520, 80);
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(240, 195, 520, 80);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "700 28px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(goalText, canvas.width / 2, 244);
-    }
+  if (goalBannerTimer > 0) {
+    ctx.fillStyle = "rgba(5, 5, 6, 0.92)";
+    ctx.fillRect(240, 195, 520, 80);
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(240, 195, 520, 80);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "700 28px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(goalText, canvas.width / 2, 244);
+  }
+}
+
+function gameLoop(now) {
+  const dt = (now - lastFrameTime) / 1000;
+  lastFrameTime = now;
+  if (currentTab === 2) {
+    updateSimulation(dt);
+    renderScene();
   }
   requestAnimationFrame(gameLoop);
 }
 
-gameLoop();
+renderScene();
+requestAnimationFrame(gameLoop);
