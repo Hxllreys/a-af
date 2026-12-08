@@ -41,25 +41,6 @@ document.getElementById("fullscreenBtn").addEventListener("click", () => {
   }
 });
 
-// --- VİDEO YÜKLEME ---
-const videoContainer = document.getElementById("videoContainer");
-const videoUrlInput = document.getElementById("videoUrlInput");
-const loadUrlBtn = document.getElementById("loadUrlBtn");
-
-loadUrlBtn.addEventListener("click", () => {
-  const raw = videoUrlInput.value.trim();
-  if (!raw) return;
-  let ytId = null;
-  const ytMatch = raw.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-  if (ytMatch) ytId = ytMatch[1];
-
-  if (ytId) {
-    videoContainer.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
-  } else {
-    videoContainer.innerHTML = `<video controls autoplay src="${raw}"></video>`;
-  }
-});
-
 // --- TEST ETKİLEŞİMİ ---
 document.querySelectorAll(".opt-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
