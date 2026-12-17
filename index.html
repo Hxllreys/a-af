@@ -14,8 +14,8 @@
   }
   canvas {
     position: fixed; top: 0; left: 0;
-    width: 100%; height: 100%;
-    display: block;
+    width: 100vw; height: 100vh;
+    display: block; z-index: 1;
   }
   .for-you {
     position: fixed; left: 22px; bottom: 24px; z-index: 10;
@@ -55,7 +55,7 @@ try {
   const canvas = document.getElementById("scene");
   const ctx = canvas.getContext("2d");
 
-  let cw = 0, ch = 0, cellW = 7, cellH = 8, cols = 0, rows = 0, fontPx = 9;
+  let cw = 360, ch = 720, cellW = 7, cellH = 9, cols = 52, rows = 80, fontPx = 10;
   let zBuf = new Float32Array(0);
   let cR = new Uint8Array(0), cG = new Uint8Array(0), cB = new Uint8Array(0);
   let cUsed = new Uint8Array(0);
@@ -65,11 +65,11 @@ try {
     ch = window.innerHeight || document.documentElement.clientHeight || 720;
     canvas.width = cw;
     canvas.height = ch;
-    fontPx = Math.max(8, Math.round(cw < 500 ? 8 : 9));
+    fontPx = cw < 500 ? 9 : 11;
     cellW = Math.max(6, Math.round(fontPx * 0.72));
     cellH = Math.max(8, Math.round(fontPx * 0.95));
-    cols = Math.ceil(cw / cellW);
-    rows = Math.ceil(ch / cellH);
+    cols = Math.max(1, Math.ceil(cw / cellW));
+    rows = Math.max(1, Math.ceil(ch / cellH));
     const total = cols * rows;
     zBuf = new Float32Array(total);
     cR = new Uint8Array(total); cG = new Uint8Array(total); cB = new Uint8Array(total);
@@ -79,10 +79,6 @@ try {
   resize();
 
   function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
-  function smoothstep(lo, hi, x) {
-    const t = clamp((x - lo) / (hi - lo), 0, 1);
-    return t * t * (3 - 2 * t);
-  }
   function mix(a, b, t) { return a + (b - a) * t; }
 
   const pts = [];
@@ -177,10 +173,10 @@ try {
   }
 
   let elapsed = 0, rotOffset = 0, userZoom = 1.0;
-  let lastTs = performance.now();
+  let lastTs = 0;
   let dragging = false, lastX = 0, pinchDist = 0;
-
   let fsTried = false;
+
   canvas.addEventListener("pointerdown", e => {
     if (!fsTried && document.documentElement.requestFullscreen) {
       fsTried = true;
@@ -212,6 +208,7 @@ try {
   canvas.addEventListener("touchend", () => { pinchDist = 0; });
 
   function draw(ts) {
+    if (!lastTs) lastTs = ts;
     const dt = Math.min((ts - lastTs) / 1000, 0.08);
     lastTs = ts;
     elapsed += dt;
@@ -235,8 +232,8 @@ try {
       const depth = dist - rz;
       if (depth <= 1) continue;
       const scale = focal / depth;
-      const col = ((midX + rx * scale) / cellW) | 0;
-      const row = ((midY - ry * scale) / cellH) | 0;
+      const col = Math.floor((midX + rx * scale) / cellW);
+      const row = Math.floor((midY - ry * scale) / cellH);
       if (col < 0 || col >= cols || row < 0 || row >= rows) continue;
       const ci = row * cols + col;
       if (depth < zBuf[ci]) {
@@ -261,8 +258,8 @@ try {
         const depth = dist - rz;
         if (depth <= 1) continue;
         const scale = focal / depth;
-        const col = ((midX + rx * scale) / cellW) | 0;
-        const row = ((midY - ry * scale) / cellH) | 0;
+        const col = Math.floor((midX + rx * scale) / cellW);
+        const row = Math.floor((midY - ry * scale) / cellH);
         if (col < 0 || col >= cols || row < 0 || row >= rows) continue;
         const ci = row * cols + col;
         if (depth < zBuf[ci]) {
@@ -275,10 +272,11 @@ try {
 
     ctx.fillStyle = "#050505";
     ctx.fillRect(0, 0, cw, ch);
-    ctx.font = "700 " + fontPx + "px ui-monospace, Consolas, 'Courier New', monospace";
+    ctx.font = "700 " + fontPx + "px monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
+    let drawn = 0;
     for (let row = 0; row < rows; row++) {
       const pyPos = row * cellH + cellH * 0.5;
       const rOff = row * cols;
@@ -288,7 +286,14 @@ try {
         ctx.fillStyle = "rgb(" + cR[ci] + "," + cG[ci] + "," + cB[ci] + ")";
         const chOut = LOVE_PHRASE[(col + row * 2) % LOVE_PHRASE.length];
         ctx.fillText(chOut, col * cellW + cellW * 0.5, pyPos);
+        drawn++;
       }
+    }
+
+    if (drawn === 0) {
+      ctx.fillStyle = "#ff88bb";
+      ctx.font = "14px monospace";
+      ctx.fillText("cw=" + cw + " ch=" + ch + " pts=" + pts.length, cw / 2, ch / 2);
     }
 
     requestAnimationFrame(draw);
