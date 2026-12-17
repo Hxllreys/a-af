@@ -23,15 +23,31 @@
     color: #f4f4f5; pointer-events: none;
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
   }
+  #err {
+    position: fixed; top: 20px; left: 16px; right: 16px; z-index: 9999;
+    background: rgba(60, 0, 0, 0.92); color: #ffaaaa;
+    border: 1px solid #ff5555; border-radius: 10px; padding: 12px;
+    font-size: 12px; display: none; word-break: break-word;
+  }
 </style>
 </head>
 <body>
 
 <canvas id="scene"></canvas>
 <div class="for-you">for you 💗</div>
+<div id="err"></div>
 
 <script>
-(() => {
+function showErr(msg) {
+  const el = document.getElementById("err");
+  el.style.display = "block";
+  el.textContent = msg;
+}
+window.onerror = function(msg, src, line) {
+  showErr("HATA: " + msg + " (satır " + line + ")");
+};
+
+try {
   const TAU = Math.PI * 2;
   const GOLDEN = Math.PI * (3 - Math.sqrt(5));
   const LOVE_PHRASE = "i love you ";
@@ -110,7 +126,7 @@
     pb.push(clamp(b | 0, 0, 255));
   }
 
-  // 1. Wrapping paper (2 katmanlı, kıvrımlı gerçekçi ambalaj)
+  // 1. Kağıt ambalaj (2 katmanlı, kıvrımlı)
   const pStops = [0.0, 0.10, 0.16, 0.50, 0.78, 1.0, 1.18];
   const pRad   = [0.95, 0.42, 0.36, 1.34, 2.16, 2.76, 3.16];
   const pHgt   = [-5.10, -4.40, -4.08, -2.08, -0.80, 0.02, 0.50];
@@ -127,7 +143,7 @@
     const corners = layer === 0 ? 5 : 6;
     const turn = layer === 0 ? 0.2 : 0.75;
     const gap = layer === 0 ? 0.0 : 0.09;
-    const na = 110, ns = 48;
+    const na = 100, ns = 44;
     for (let ia = 0; ia < na; ia++) {
       const a = TAU * ia / na;
       const wedge = Math.abs((((a / TAU) * corners + turn) % 1 + 1) % 1 * 2 - 1);
@@ -152,8 +168,8 @@
   }
 
   // 2. Kurdele + fiyonk
-  for (let ia = 0; ia < 55; ia++) {
-    const a = TAU * ia / 55;
+  for (let ia = 0; ia < 50; ia++) {
+    const a = TAU * ia / 50;
     for (let ih = 0; ih < 8; ih++) {
       const h = -1 + 2 * ih / 7;
       const r = 0.45 + 0.03 * Math.cos(h * 2.5);
@@ -166,8 +182,8 @@
     }
   }
   for (const side of [-1, 1]) {
-    for (let it = 0; it < 28; it++) {
-      const t = it / 27, omt = 1 - t;
+    for (let it = 0; it < 26; it++) {
+      const t = it / 25, omt = 1 - t;
       const lx = 3*omt*omt*t*(side*0.85) + 3*omt*t*t*(side*1.45);
       const ly = 3*omt*omt*t*0.80 + 3*omt*t*t*(-0.25);
       const lz = 3*omt*omt*t*0.16 + 3*omt*t*t*0.20 + t*t*t*0.10;
@@ -191,7 +207,7 @@
   for (let k = 0; k < 6; k++) lilyDirs.push(dir((70 + (rng()*6-3))*Math.PI/180, TAU*k/6 + (rng()*8-4)*Math.PI/180));
 
   const roseDirs = [];
-  for (let i = 0; i < 1600; i++) {
+  for (let i = 0; i < 1400; i++) {
     const u = rng() * 2 - 1;
     if (u < Math.cos(93 * Math.PI / 180)) continue;
     const th = rng() * TAU, s = Math.sqrt(1 - u * u);
@@ -209,9 +225,9 @@
     if (ok) roseDirs.push(d);
   }
 
-  // 4. Yeşil yaprak kubbesi
-  for (let i = 0; i < 2000; i++) {
-    const h = 1 - 2 * (i + 0.5) / 2000;
+  // 4. Yaprak kubbesi
+  for (let i = 0; i < 1800; i++) {
+    const h = 1 - 2 * (i + 0.5) / 1800;
     if (h <= -0.35) continue;
     const turn = GOLDEN * i, ring = Math.sqrt(1 - h * h);
     const dx = ring * Math.sin(turn), dz = ring * Math.cos(turn);
@@ -342,8 +358,8 @@
 
   // 7. Mavi Morpho Kelebek
   const wingPts = [];
-  for (let gx = 0.04; gx <= 1.08; gx += 0.07) {
-    for (let gz = -0.92; gz <= 0.85; gz += 0.07) {
+  for (let gx = 0.04; gx <= 1.08; gx += 0.075) {
+    for (let gz = -0.92; gz <= 0.85; gz += 0.075) {
       const r = Math.hypot(gx, gz), a = Math.atan2(gz, gx) * 180 / Math.PI;
       const lim = Math.max(
         a > -12 && a < 72 ? Math.sin((a + 12) / 84 * Math.PI) * 1.06 : 0,
@@ -364,7 +380,7 @@
   const canvas = document.getElementById("scene");
   const ctx = canvas.getContext("2d");
 
-  let cw = 360, ch = 720, cellW = 4, cellH = 5.5, cols = 90, rows = 130, fontPx = 6;
+  let cw = 360, ch = 720, cellW = 4.5, cellH = 5.8, cols = 80, rows = 124, fontPx = 6;
   let zBuf = new Float32Array(0);
   let cR = new Uint8Array(0), cG = new Uint8Array(0), cB = new Uint8Array(0);
   let cUsed = new Uint8Array(0);
@@ -374,10 +390,9 @@
     ch = window.innerHeight || document.documentElement.clientHeight || 720;
     canvas.width = cw;
     canvas.height = ch;
-    // Daha yüksek çözünürlüklü ve net ASCII buket için küçük, sıkı hücreler:
     fontPx = cw < 500 ? 6 : 8;
-    cellW = fontPx * 0.68;
-    cellH = fontPx * 0.92;
+    cellW = fontPx * 0.70;
+    cellH = fontPx * 0.94;
     cols = Math.max(1, Math.ceil(cw / cellW));
     rows = Math.max(1, Math.ceil(ch / cellH));
     const total = cols * rows;
@@ -388,7 +403,7 @@
   window.addEventListener("resize", resize);
   resize();
 
-  let elapsed = 0, rotOffset = 0, userZoom = 1.15;
+  let elapsed = 0, rotOffset = 0, userZoom = 1.25;
   let lastTs = 0, dragging = false, lastX = 0, pinchDist = 0, fsTried = false;
 
   canvas.addEventListener("pointerdown", e => {
@@ -476,11 +491,4 @@
     // Mavi Kelebek
     const phase = elapsed * 0.52;
     const flap = (24 + 38 * Math.sin(phase * 12)) * Math.PI / 180;
-    const cf = Math.cos(flap), sf = Math.sin(flap);
-    const bx = 2.35 * Math.sin(phase), by = 2.05 + 0.28 * Math.sin(2 * phase + 0.6), bz = 1.95 * Math.cos(phase);
-    for (let sgn = -1; sgn <= 1; sgn += 2) {
-      for (let i = 0; i < wingPts.length; i++) {
-        const w = wingPts[i];
-        const x0 = bx + sgn * w[0] * cf, y0 = by + w[0] * sf, z0 = bz + w[1];
-        const rx = cy * x0 + sy * z0;
-        const rz0 = -sy * x
+    const cf = Math.c
