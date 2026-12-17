@@ -110,19 +110,19 @@
   const GOLDEN = Math.PI * (3 - Math.sqrt(5));
 
   const CONFIG = {
-    introSeconds: 3.4,
-    bloomStart: 0.42,
-    bloomEnd: 1.0,
+    introSeconds: 3.2,
+    bloomStart: 0.20,
+    bloomEnd: 0.95,
     loopSeconds: 12.0,
-    cameraDistance: 15.8,
+    cameraDistance: 15.6,
     cameraTilt: 0.50,
     centerHeight: 1.05,
     viewWidth: 6.8,
-    cellSizeCss: 7.5,
+    cellSizeCss: 7.2,
     lineHeight: 0.96,
-    brightness: 1.24,
+    brightness: 1.25,
     outline: 0.50,
-    detailMin: 0.52,
+    detailMin: 0.50,
     detailMax: 1.0
   };
 
@@ -230,7 +230,7 @@
   const DOME_Y = -0.45;
 
   // Build static + dynamic point clouds
-  const MAX_PTS = 44000;
+  const MAX_PTS = 80000;
   const px = new Float32Array(MAX_PTS);
   const py = new Float32Array(MAX_PTS);
   const pz = new Float32Array(MAX_PTS);
@@ -277,7 +277,7 @@
     const corners = layer === 0 ? 5 : 6;
     const turn = layer === 0 ? 0.2 : 0.75;
     const gap = layer === 0 ? 0.0 : 0.09;
-    const na = 140, ns = 66;
+    const na = 130, ns = 55;
     for (let ia = 0; ia < na; ia++) {
       const a = TAU * ia / na;
       const wedge = Math.abs((((a / TAU) * corners + turn) % 1 + 1) % 1 * 2 - 1);
@@ -296,17 +296,17 @@
           mix(mix(PALETTE.paperDark[2], PALETTE.paperLight[2], tone), 232, trim)
         ];
         const sx = Math.sin(a), cz = Math.cos(a);
-        const arrive = clamp((y + 5.2) / 7.0, 0, 1) * 0.65;
+        const arrive = clamp((y + 5.2) / 7.0, 0, 1) * 0.45;
         addPt(r * sx, y, r * cz, sx, 0.25, cz, col[0], col[1], col[2], MAT_PAPER, arrive);
       }
     }
   }
 
   // 2. Ribbon band + bow
-  for (let ia = 0; ia < 60; ia++) {
-    const a = TAU * ia / 60;
-    for (let ih = 0; ih < 10; ih++) {
-      const h = -1 + 2 * ih / 9;
+  for (let ia = 0; ia < 55; ia++) {
+    const a = TAU * ia / 55;
+    for (let ih = 0; ih < 9; ih++) {
+      const h = -1 + 2 * ih / 8;
       const r = 0.45 + 0.03 * Math.cos(h * 2.5);
       const tone = clamp(0.80 + 0.2 * Math.sin(h * 9), 0, 1);
       const sx = Math.sin(a), cz = Math.cos(a);
@@ -316,13 +316,13 @@
         mix(PALETTE.ribbonDark[0], PALETTE.ribbonLight[0], tone),
         mix(PALETTE.ribbonDark[1], PALETTE.ribbonLight[1], tone),
         mix(PALETTE.ribbonDark[2], PALETTE.ribbonLight[2], tone),
-        MAT_RIBBON, 0.18
+        MAT_RIBBON, 0.12
       );
     }
   }
   for (let side of [-1, 1]) {
-    for (let it = 0; it < 38; it++) {
-      const t = it / 37;
+    for (let it = 0; it < 32; it++) {
+      const t = it / 31;
       const omt = 1 - t;
       const lx = omt*omt*omt*0 + 3*omt*omt*t*(side*0.85) + 3*omt*t*t*(side*1.45);
       const ly = 3*omt*omt*t*0.80 + 3*omt*t*t*(-0.25);
@@ -336,15 +336,15 @@
         const rr = mix(PALETTE.ribbonDark[0], PALETTE.ribbonLight[0], tone);
         const gg = mix(PALETTE.ribbonDark[1], PALETTE.ribbonLight[1], tone);
         const bb = mix(PALETTE.ribbonDark[2], PALETTE.ribbonLight[2], tone);
-        addPt(lx, -4.20 + ly + v * 0.15, 0.52 + lz, 0, 0.3, 1, rr, gg, bb, MAT_RIBBON, 0.22);
-        addPt(tx + v * 0.11, -4.20 + ty, 0.52 + tz, 0, 0.1, 1, rr, gg, bb, MAT_RIBBON, 0.22);
+        addPt(lx, -4.20 + ly + v * 0.15, 0.52 + lz, 0, 0.3, 1, rr, gg, bb, MAT_RIBBON, 0.15);
+        addPt(tx + v * 0.11, -4.20 + ty, 0.52 + tz, 0, 0.1, 1, rr, gg, bb, MAT_RIBBON, 0.15);
       }
     }
   }
-  for (let i = 0; i < 120; i++) {
+  for (let i = 0; i < 90; i++) {
     const u = rng() * 2 - 1, th = rng() * TAU, s = Math.sqrt(1 - u * u);
     addPt(s*Math.cos(th)*0.14, -4.20 + u*0.16, 0.60 + s*Math.sin(th)*0.12, s*Math.cos(th), u, s*Math.sin(th),
-          PALETTE.ribbonLight[0], PALETTE.ribbonLight[1], PALETTE.ribbonLight[2], MAT_RIBBON, 0.24);
+          PALETTE.ribbonLight[0], PALETTE.ribbonLight[1], PALETTE.ribbonLight[2], MAT_RIBBON, 0.16);
   }
 
   // 3. Lily directions + rose directions
@@ -353,7 +353,7 @@
   for (let k = 0; k < 6; k++) lilyDirs.push(dir((70 + (rng()*6-3))*Math.PI/180, TAU*k/6 + (rng()*8-4)*Math.PI/180));
 
   const roseDirs = [];
-  for (let i = 0; i < 2400; i++) {
+  for (let i = 0; i < 2000; i++) {
     const u = rng() * 2 - 1;
     if (u < Math.cos(93 * Math.PI / 180)) continue;
     const th = rng() * TAU, s = Math.sqrt(1 - u * u);
@@ -366,8 +366,8 @@
   }
 
   // 4. Leaves dome & spikes
-  for (let i = 0; i < 3200; i++) {
-    const h = 1 - 2 * (i + 0.5) / 3200;
+  for (let i = 0; i < 2400; i++) {
+    const h = 1 - 2 * (i + 0.5) / 2400;
     if (h <= -0.35) continue;
     const turn = GOLDEN * i, ring = Math.sqrt(1 - h * h);
     const dx = ring * Math.sin(turn), dz = ring * Math.cos(turn);
@@ -376,7 +376,7 @@
           mix(PALETTE.leafDark[0], PALETTE.leafLight[0], tone) * 0.72,
           mix(PALETTE.leafDark[1], PALETTE.leafLight[1], tone) * 0.72,
           mix(PALETTE.leafDark[2], PALETTE.leafLight[2], tone) * 0.72,
-          MAT_LEAF, 0.35 + h * 0.25);
+          MAT_LEAF, 0.22 + h * 0.15);
   }
 
   // 5. Roses
@@ -386,17 +386,17 @@
     const light = cream ? PALETTE.roseCream : PALETTE.rosePink;
     const dark = cream ? PALETTE.roseCreamDark : PALETTE.rosePinkDark;
     const ox = axis[0] * 1.60, oy = DOME_Y + axis[1] * 1.60, oz = axis[2] * 1.60;
-    const petals = 14;
+    const petals = 12;
     for (let k = 0; k < petals; k++) {
       const q = k / (petals - 1);
       const reach = 0.43 * (0.95 + 0.22 * q);
       const span = 1.35 - 0.50 * q;
       const lean = (3 + 62 * Math.pow(q, 1.15)) * Math.PI / 180;
-      for (let is = 0; is < 6; is++) {
-        const s = 0.28 + 0.72 * is / 5;
+      for (let is = 0; is < 5; is++) {
+        const s = 0.28 + 0.72 * is / 4;
         const curl = 0.55 * q * smoothstep(0.62, 1.0, s);
-        for (let iu = 0; iu < 7; iu++) {
-          const u = -1 + 2 * iu / 6;
+        for (let iu = 0; iu < 5; iu++) {
+          const u = -1 + 2 * iu / 4;
           const edge = 1 - 0.20 * Math.pow(Math.abs(u), 2.5);
           const rad = 0.035 + 0.11 * q + reach * s * edge * Math.sin(lean) * 0.8 + 0.11 * curl + 0.03 * u * (1 - 0.4 * q);
           const hgt = reach * s * edge * Math.cos(lean) * (1 - 0.12 * q) - 0.09 * curl + 0.06 * (1 - q);
@@ -411,15 +411,14 @@
                 mix(dark[0], light[0], tone)*dim,
                 mix(dark[1], light[1], tone)*dim,
                 mix(dark[2], light[2], tone)*dim,
-                MAT_ROSE, 0.45 + rng()*0.25);
+                MAT_ROSE, 0.28 + rng()*0.15);
         }
       }
     }
   }
 
-  // 6. Lilies (dynamic blooming base records stored alongside)
-  const lilyStart = ptCount;
-  const lilyMeta = []; // store per-point local coords for bloom curl
+  // 6. Lilies
+  const lilyMeta = [];
   const lilyOrigins = lilyDirs.map(a => [a[0]*1.80, DOME_Y + a[1]*1.80, a[2]*1.80]);
   const lilyFrames = lilyDirs.map(a => flowerFrame(a, rng() * TAU));
 
@@ -430,7 +429,7 @@
       const width = kind ? 0.22 : 0.33;
       const phi = TAU * k / 6;
       const cphi = Math.cos(phi), sphi = Math.sin(phi);
-      const ns = 20, nv = 9;
+      const ns = 18, nv = 8;
       for (let is = 0; is < ns; is++) {
         const s = is / (ns - 1);
         const shape = Math.pow(Math.max(Math.sin(Math.PI * Math.pow(0.07 + 0.93 * s, 0.95)), 0), 0.80);
@@ -459,8 +458,10 @@
           if (mat === MAT_DEW) { cr = 255; cg = 250; cb = 255; }
           const across = v * shape * width;
           const lift = (0.17 * v * v - 0.05 * Math.exp(-Math.pow(v / 0.16, 2))) * shape;
+          
+          if (ptCount >= MAX_PTS) continue;
           const idx = ptCount;
-          addPt(o[0], o[1], o[2], f[1][0], f[1][1], f[1][2], cr*shade, cg*shade, cb*shade, mat, 0.52 + rng()*0.30, li);
+          addPt(o[0], o[1], o[2], f[1][0], f[1][1], f[1][2], cr*shade, cg*shade, cb*shade, mat, 0.35 + rng()*0.20, li);
           lilyMeta.push({ idx, s, cphi, sphi, across, lift, kind, li });
         }
       }
@@ -471,16 +472,16 @@
       const pistil = st === 6;
       const reach = pistil ? 0.90 : 0.72;
       const spread = pistil ? 0.14 : 0.46;
-      for (let it = 0; it < 10; it++) {
-        const t = it / 9;
+      for (let it = 0; it < 9; it++) {
+        const t = it / 8;
         const rx = Math.cos(ang) * spread * t * t;
         const ry = reach * t;
         const rz = Math.sin(ang) * spread * t * t;
         const wx = o[0] + rx*f[0][0] + ry*f[1][0] + rz*f[2][0];
         const wy = o[1] + rx*f[0][1] + ry*f[1][1] + rz*f[2][1];
         const wz = o[2] + rx*f[0][2] + ry*f[1][2] + rz*f[2][2];
-        const col = it === 9 ? (pistil ? PALETTE.stigma : PALETTE.anther) : PALETTE.filament;
-        addPt(wx, wy, wz, f[1][0], f[1][1], f[1][2], col[0], col[1], col[2], MAT_STAMEN, 0.72 + rng()*0.15, li);
+        const col = it === 8 ? (pistil ? PALETTE.stigma : PALETTE.anther) : PALETTE.filament;
+        addPt(wx, wy, wz, f[1][0], f[1][1], f[1][2], col[0], col[1], col[2], MAT_STAMEN, 0.45 + rng()*0.15, li);
       }
     }
   }
@@ -493,4 +494,6 @@
       const r = 0.05 + m.s * 1.18 * Math.sin(openAng * 0.65) - m.lift * Math.cos(openAng);
       const h = m.s * 1.18 * Math.cos(openAng * 0.65) + m.lift * Math.sin(openAng);
       const ac = m.across * (0.55 + 0.45 * bloom);
-      const lx = r * m.cphi - ac * m.
+      const lx = r * m.cphi - ac * m.sphi;
+      const lz = r * m.sphi + ac * m.cphi;
+      px[m.idx] = o[0] 
