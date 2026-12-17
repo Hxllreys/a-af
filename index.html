@@ -105,6 +105,13 @@
 </div>
 
 <script>
+window.addEventListener("error", (e) => {
+  const box = document.createElement("div");
+  box.style.cssText = "position:fixed;top:64px;left:12px;right:12px;z-index:9999;background:#2a0000;color:#ff8a8a;border:1px solid #ff4444;border-radius:10px;padding:12px;font-size:12px;word-break:break-word;";
+  box.textContent = `HATA: ${e.message} (Satır: ${e.lineno})`;
+  document.body.appendChild(box);
+});
+
 (() => {
   const TAU = Math.PI * 2;
   const GOLDEN = Math.PI * (3 - Math.sqrt(5));
@@ -229,7 +236,6 @@
   const RIM_LIGHT = norm3(0.80, 0.35, 0.10);
   const DOME_Y = -0.45;
 
-  // Build static + dynamic point clouds
   const MAX_PTS = 80000;
   const px = new Float32Array(MAX_PTS);
   const py = new Float32Array(MAX_PTS);
@@ -458,7 +464,7 @@
           if (mat === MAT_DEW) { cr = 255; cg = 250; cb = 255; }
           const across = v * shape * width;
           const lift = (0.17 * v * v - 0.05 * Math.exp(-Math.pow(v / 0.16, 2))) * shape;
-          
+
           if (ptCount >= MAX_PTS) continue;
           const idx = ptCount;
           addPt(o[0], o[1], o[2], f[1][0], f[1][1], f[1][2], cr*shade, cg*shade, cb*shade, mat, 0.35 + rng()*0.20, li);
@@ -490,10 +496,4 @@
     for (let i = 0; i < lilyMeta.length; i++) {
       const m = lilyMeta[i];
       const o = lilyOrigins[m.li], f = lilyFrames[m.li];
-      const openAng = ((22 + 120 * Math.pow(m.s, 1.35)) * bloom + (20 - 30 * m.s) * (1 - bloom)) * Math.PI / 180;
-      const r = 0.05 + m.s * 1.18 * Math.sin(openAng * 0.65) - m.lift * Math.cos(openAng);
-      const h = m.s * 1.18 * Math.cos(openAng * 0.65) + m.lift * Math.sin(openAng);
-      const ac = m.across * (0.55 + 0.45 * bloom);
-      const lx = r * m.cphi - ac * m.sphi;
-      const lz = r * m.sphi + ac * m.cphi;
-      px[m.idx] = o[0] 
+      const openAng = ((22 + 120 * Math.pow(m.s, 1.35)) * bloom + (20 - 30 * m.s) * (1 - bloom)) * M
