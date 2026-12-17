@@ -13,8 +13,8 @@
     touch-action: none; user-select: none;
   }
   canvas {
-    position: fixed; inset: 0;
-    width: 100vw; height: 100dvh;
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
     display: block;
   }
   .for-you {
@@ -36,19 +36,15 @@
   const GOLDEN = Math.PI * (3 - Math.sqrt(5));
 
   const CONFIG = {
-    introSeconds: 3.0,
-    bloomStart: 0.15,
-    bloomEnd: 0.92,
+    introSeconds: 2.2,
     loopSeconds: 12.0,
-    cameraDistance: 15.6,
-    cameraTilt: 0.50,
-    centerHeight: 1.05,
-    viewWidth: 6.8,
-    cellSizeCss: 7.2,
-    lineHeight: 0.96,
-    brightness: 1.26,
-    detailMin: 0.50,
-    detailMax: 1.0
+    cameraDistance: 15.2,
+    cameraTilt: 0.48,
+    centerHeight: 1.0,
+    viewWidth: 6.6,
+    cellSizeCss: 7.5,
+    lineHeight: 0.95,
+    brightness: 1.32
   };
 
   const PALETTE = {
@@ -75,10 +71,8 @@
     morphoEdge: [22, 34, 84]
   };
 
-  const MAT_LILY = 0, MAT_STAMEN = 1, MAT_ROSE = 2, MAT_LEAF = 3,
-        MAT_PAPER = 4, MAT_RIBBON = 5, MAT_WING = 6, MAT_DEW = 7;
-
-  const TOKENS_LOVE = [
+  const LOVE_PHRASE = "i love you ";
+  const TOKENS = [
     ["love", "iloveyou", "i love you "],
     ["i ", "lv", "i love you"],
     ["ou", "love", "i love you"],
@@ -89,16 +83,8 @@
     ["o", "o", "@"]
   ];
 
-  const CHAR_SET = Array.from(new Set(" i love you " + TOKENS_LOVE.flat().join("")));
-  const CHAR_MAP = new Map(CHAR_SET.map((c, i) => [c, i]));
-  const BLANK_IDX = CHAR_MAP.get(" ") || 0;
-  const safeChar = c => {
-    const idx = CHAR_MAP.get(c);
-    return idx === undefined ? BLANK_IDX : idx;
-  };
-
-  const TOKEN_IDX = TOKENS_LOVE.map(g => g.map(s => Uint8Array.from(s, safeChar)));
-  const LOVE_PHRASE = Uint8Array.from("i love you ", safeChar);
+  const MAT_LILY = 0, MAT_STAMEN = 1, MAT_ROSE = 2, MAT_LEAF = 3,
+        MAT_PAPER = 4, MAT_RIBBON = 5, MAT_WING = 6, MAT_DEW = 7;
 
   function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
   function smoothstep(lo, hi, x) {
@@ -140,7 +126,7 @@
   const RIM_LIGHT = norm3(0.80, 0.35, 0.10);
   const DOME_Y = -0.45;
 
-  const MAX_PTS = 70000;
+  const MAX_PTS = 55000;
   const px = new Float32Array(MAX_PTS);
   const py = new Float32Array(MAX_PTS);
   const pz = new Float32Array(MAX_PTS);
@@ -151,10 +137,9 @@
   const pg = new Uint8Array(MAX_PTS);
   const pb = new Uint8Array(MAX_PTS);
   const pMat = new Uint8Array(MAX_PTS);
-  const pArrive = new Float32Array(MAX_PTS);
   let ptCount = 0;
 
-  function addPt(x, y, z, ax, ay, az, r, g, b, mat, arrive) {
+  function addPt(x, y, z, ax, ay, az, r, g, b, mat) {
     if (ptCount >= MAX_PTS) return;
     const i = ptCount++;
     px[i] = x; py[i] = y; pz[i] = z;
@@ -163,12 +148,11 @@
     pg[i] = clamp(g | 0, 0, 255);
     pb[i] = clamp(b | 0, 0, 255);
     pMat[i] = mat;
-    pArrive[i] = arrive;
   }
 
   const rng = rngMake(2026);
 
-  // 1. Wrapping paper (2 layers)
+  // 1. Wrapping paper
   const pStops = [0.0, 0.10, 0.16, 0.50, 0.78, 1.0, 1.18];
   const pRad   = [0.95, 0.42, 0.36, 1.34, 2.16, 2.76, 3.16];
   const pHgt   = [-5.10, -4.40, -4.08, -2.08, -0.80, 0.02, 0.50];
@@ -185,7 +169,7 @@
     const corners = layer === 0 ? 5 : 6;
     const turn = layer === 0 ? 0.2 : 0.75;
     const gap = layer === 0 ? 0.0 : 0.09;
-    const na = 130, ns = 55;
+    const na = 110, ns = 46;
     for (let ia = 0; ia < na; ia++) {
       const a = TAU * ia / na;
       const wedge = Math.abs((((a / TAU) * corners + turn) % 1 + 1) % 1 * 2 - 1);
@@ -204,61 +188,53 @@
           mix(mix(PALETTE.paperDark[0], PALETTE.paperLight[0], tone), 255, trim),
           mix(mix(PALETTE.paperDark[1], PALETTE.paperLight[1], tone), 226, trim),
           mix(mix(PALETTE.paperDark[2], PALETTE.paperLight[2], tone), 232, trim),
-          MAT_PAPER, clamp((y + 5.2) / 7.0, 0, 1) * 0.40
+          MAT_PAPER
         );
       }
     }
   }
 
-  // 2. Ribbon band + bow
-  for (let ia = 0; ia < 55; ia++) {
-    const a = TAU * ia / 55;
-    for (let ih = 0; ih < 9; ih++) {
-      const h = -1 + 2 * ih / 8;
+  // 2. Ribbon
+  for (let ia = 0; ia < 50; ia++) {
+    const a = TAU * ia / 50;
+    for (let ih = 0; ih < 8; ih++) {
+      const h = -1 + 2 * ih / 7;
       const r = 0.45 + 0.03 * Math.cos(h * 2.5);
       const tone = clamp(0.80 + 0.2 * Math.sin(h * 9), 0, 1);
       const sx = Math.sin(a), cz = Math.cos(a);
-      addPt(
-        r * sx, -4.22 + 0.17 * h, r * cz, sx, 0.1, cz,
-        mix(PALETTE.ribbonDark[0], PALETTE.ribbonLight[0], tone),
-        mix(PALETTE.ribbonDark[1], PALETTE.ribbonLight[1], tone),
-        mix(PALETTE.ribbonDark[2], PALETTE.ribbonLight[2], tone),
-        MAT_RIBBON, 0.10
-      );
+      addPt(r * sx, -4.22 + 0.17 * h, r * cz, sx, 0.1, cz,
+            mix(PALETTE.ribbonDark[0], PALETTE.ribbonLight[0], tone),
+            mix(PALETTE.ribbonDark[1], PALETTE.ribbonLight[1], tone),
+            mix(PALETTE.ribbonDark[2], PALETTE.ribbonLight[2], tone), MAT_RIBBON);
     }
   }
-  for (let side of [-1, 1]) {
-    for (let it = 0; it < 32; it++) {
-      const t = it / 31, omt = 1 - t;
+  for (const side of [-1, 1]) {
+    for (let it = 0; it < 28; it++) {
+      const t = it / 27, omt = 1 - t;
       const lx = 3*omt*omt*t*(side*0.85) + 3*omt*t*t*(side*1.45);
       const ly = 3*omt*omt*t*0.80 + 3*omt*t*t*(-0.25);
       const lz = 3*omt*omt*t*0.16 + 3*omt*t*t*0.20 + t*t*t*0.10;
       const tx = 3*omt*omt*t*(side*0.20) + 3*omt*t*t*(side*0.28) + t*t*t*(side*0.62);
       const ty = 3*omt*omt*t*(-0.35) + 3*omt*t*t*(-0.75) + t*t*t*(-1.22);
       const tz = omt*omt*omt*0.05 + 3*omt*omt*t*0.22 + 3*omt*t*t*0.20 + t*t*t*0.30;
-      for (let iv = -3; iv <= 3; iv++) {
-        const v = iv / 3, tone = clamp(0.55 + 0.45 * Math.abs(v), 0, 1);
+      for (let iv = -2; iv <= 2; iv++) {
+        const v = iv / 2, tone = clamp(0.55 + 0.45 * Math.abs(v), 0, 1);
         const rr = mix(PALETTE.ribbonDark[0], PALETTE.ribbonLight[0], tone);
         const gg = mix(PALETTE.ribbonDark[1], PALETTE.ribbonLight[1], tone);
         const bb = mix(PALETTE.ribbonDark[2], PALETTE.ribbonLight[2], tone);
-        addPt(lx, -4.20 + ly + v * 0.15, 0.52 + lz, 0, 0.3, 1, rr, gg, bb, MAT_RIBBON, 0.12);
-        addPt(tx + v * 0.11, -4.20 + ty, 0.52 + tz, 0, 0.1, 1, rr, gg, bb, MAT_RIBBON, 0.12);
+        addPt(lx, -4.20 + ly + v * 0.15, 0.52 + lz, 0, 0.3, 1, rr, gg, bb, MAT_RIBBON);
+        addPt(tx + v * 0.11, -4.20 + ty, 0.52 + tz, 0, 0.1, 1, rr, gg, bb, MAT_RIBBON);
       }
     }
   }
-  for (let i = 0; i < 90; i++) {
-    const u = rng() * 2 - 1, th = rng() * TAU, s = Math.sqrt(1 - u * u);
-    addPt(s*Math.cos(th)*0.14, -4.20 + u*0.16, 0.60 + s*Math.sin(th)*0.12, s*Math.cos(th), u, s*Math.sin(th),
-          PALETTE.ribbonLight[0], PALETTE.ribbonLight[1], PALETTE.ribbonLight[2], MAT_RIBBON, 0.14);
-  }
 
-  // 3. Lily & rose directions
+  // 3. Flowers layout
   const lilyDirs = [];
   for (let k = 0; k < 3; k++) lilyDirs.push(dir((27 + (rng()*6-3))*Math.PI/180, TAU*k/3 + (30 + (rng()*8-4))*Math.PI/180));
   for (let k = 0; k < 6; k++) lilyDirs.push(dir((70 + (rng()*6-3))*Math.PI/180, TAU*k/6 + (rng()*8-4)*Math.PI/180));
 
   const roseDirs = [];
-  for (let i = 0; i < 1800; i++) {
+  for (let i = 0; i < 1600; i++) {
     const u = rng() * 2 - 1;
     if (u < Math.cos(93 * Math.PI / 180)) continue;
     const th = rng() * TAU, s = Math.sqrt(1 - u * u);
@@ -277,8 +253,8 @@
   }
 
   // 4. Leaves
-  for (let i = 0; i < 2400; i++) {
-    const h = 1 - 2 * (i + 0.5) / 2400;
+  for (let i = 0; i < 2000; i++) {
+    const h = 1 - 2 * (i + 0.5) / 2000;
     if (h <= -0.35) continue;
     const turn = GOLDEN * i, ring = Math.sqrt(1 - h * h);
     const dx = ring * Math.sin(turn), dz = ring * Math.cos(turn);
@@ -286,8 +262,7 @@
     addPt(dx * 1.56, DOME_Y + h * 1.56, dz * 1.56, dx, h, dz,
           mix(PALETTE.leafDark[0], PALETTE.leafLight[0], tone) * 0.72,
           mix(PALETTE.leafDark[1], PALETTE.leafLight[1], tone) * 0.72,
-          mix(PALETTE.leafDark[2], PALETTE.leafLight[2], tone) * 0.72,
-          MAT_LEAF, 0.20 + h * 0.12);
+          mix(PALETTE.leafDark[2], PALETTE.leafLight[2], tone) * 0.72, MAT_LEAF);
   }
 
   // 5. Roses
@@ -298,9 +273,8 @@
     const light = cream ? PALETTE.roseCream : PALETTE.rosePink;
     const dark = cream ? PALETTE.roseCreamDark : PALETTE.rosePinkDark;
     const ox = axis[0] * 1.60, oy = DOME_Y + axis[1] * 1.60, oz = axis[2] * 1.60;
-    const petals = 12;
-    for (let k = 0; k < petals; k++) {
-      const q = k / (petals - 1);
+    for (let k = 0; k < 12; k++) {
+      const q = k / 11;
       const reach = 0.43 * (0.95 + 0.22 * q);
       const span = 1.35 - 0.50 * q;
       const lean = (3 + 62 * Math.pow(q, 1.15)) * Math.PI / 180;
@@ -322,8 +296,7 @@
           addPt(wx, wy, wz, axis[0], axis[1], axis[2],
                 mix(dark[0], light[0], tone)*dim,
                 mix(dark[1], light[1], tone)*dim,
-                mix(dark[2], light[2], tone)*dim,
-                MAT_ROSE, 0.26 + rng()*0.15);
+                mix(dark[2], light[2], tone)*dim, MAT_ROSE);
         }
       }
     }
@@ -337,16 +310,14 @@
   for (let li = 0; li < lilyDirs.length; li++) {
     const o = lilyOrigins[li], f = lilyFrames[li];
     for (let k = 0; k < 6; k++) {
-      const kind = k % 2;
-      const width = kind ? 0.22 : 0.33;
+      const width = (k % 2) ? 0.22 : 0.33;
       const phi = TAU * k / 6;
       const cphi = Math.cos(phi), sphi = Math.sin(phi);
-      const ns = 18, nv = 8;
-      for (let is = 0; is < ns; is++) {
-        const s = is / (ns - 1);
+      for (let is = 0; is < 16; is++) {
+        const s = is / 15;
         const shape = Math.pow(Math.max(Math.sin(Math.PI * Math.pow(0.07 + 0.93 * s, 0.95)), 0), 0.80);
-        for (let iv = 0; iv < nv; iv++) {
-          const v = -1 + 2 * iv / (nv - 1);
+        for (let iv = 0; iv < 7; iv++) {
+          const v = -1 + 2 * iv / 6;
           const edge = 0.80 + 0.06 * Math.sin(23 * s + 2 * Math.sign(v)) - 0.22 * smoothstep(0.55, 1.0, s);
           const blush = smoothstep(edge + 0.14, edge - 0.40, Math.abs(v)) * (0.25 + 0.75 * smoothstep(1.04, 0.62, s));
           let cr = mix(PALETTE.lilyWhite[0], PALETTE.lilyPink[0], blush);
@@ -372,7 +343,7 @@
           const lift = (0.17 * v * v - 0.05 * Math.exp(-Math.pow(v / 0.16, 2))) * shape;
           if (ptCount >= MAX_PTS) continue;
           const idx = ptCount;
-          addPt(o[0], o[1], o[2], f[1][0], f[1][1], f[1][2], cr*shade, cg*shade, cb*shade, mat, 0.30 + rng()*0.18);
+          addPt(o[0], o[1], o[2], f[1][0], f[1][1], f[1][2], cr*shade, cg*shade, cb*shade, mat);
           lilyMeta.push({ idx, s, cphi, sphi, across, lift, li });
         }
       }
@@ -382,16 +353,18 @@
       const pistil = st === 6;
       const reach = pistil ? 0.90 : 0.72;
       const spread = pistil ? 0.14 : 0.46;
-      for (let it = 0; it < 9; it++) {
-        const t = it / 8;
+      for (let it = 0; it < 8; it++) {
+        const t = it / 7;
         const rx = Math.cos(ang) * spread * t * t;
         const ry = reach * t;
         const rz = Math.sin(ang) * spread * t * t;
-        const wx = o[0] + rx*f[0][0] + ry*f[1][0] + rz*f[2][0];
-        const wy = o[1] + rx*f[0][1] + ry*f[1][1] + rz*f[2][1];
-        const wz = o[2] + rx*f[0][2] + ry*f[1][2] + rz*f[2][2];
-        const col = it === 8 ? (pistil ? PALETTE.stigma : PALETTE.anther) : PALETTE.filament;
-        addPt(wx, wy, wz, f[1][0], f[1][1], f[1][2], col[0], col[1], col[2], MAT_STAMEN, 0.40 + rng()*0.15);
+        const col = it === 7 ? (pistil ? PALETTE.stigma : PALETTE.anther) : PALETTE.filament;
+        addPt(
+          o[0] + rx*f[0][0] + ry*f[1][0] + rz*f[2][0],
+          o[1] + rx*f[0][1] + ry*f[1][1] + rz*f[2][1],
+          o[2] + rx*f[0][2] + ry*f[1][2] + rz*f[2][2],
+          f[1][0], f[1][1], f[1][2], col[0], col[1], col[2], MAT_STAMEN
+        );
       }
     }
   }
@@ -411,11 +384,12 @@
       pz[m.idx] = o[2] + lx*f[0][2] + h*f[1][2] + lz*f[2][2];
     }
   }
+  updateLilies(1.0);
 
   // 7. Butterfly
   const wingPts = [];
-  for (let gx = 0.04; gx <= 1.08; gx += 0.06) {
-    for (let gz = -0.92; gz <= 0.85; gz += 0.06) {
+  for (let gx = 0.04; gx <= 1.08; gx += 0.065) {
+    for (let gz = -0.92; gz <= 0.85; gz += 0.065) {
       const r = Math.hypot(gx, gz), a = Math.atan2(gz, gx) * 180 / Math.PI;
       const lim = Math.max(
         a > -12 && a < 72 ? Math.sin((a + 12) / 84 * Math.PI) * 1.06 : 0,
@@ -434,55 +408,93 @@
     }
   }
 
-  // Canvas & Glyph Atlas
+  // Canvas Setup (using reliable fillText so it works on every mobile GPU/browser)
   const canvas = document.getElementById("scene");
   const ctx = canvas.getContext("2d", { alpha: false });
-  let cw = 0, ch = 0, dpr = 1;
-  let cellW = 5, cellH = 7, cols = 0, rows = 0;
-  let atlasInk = new Uint8Array(0);
-  let imgData = null, pixels32 = new Uint32Array(0);
+  let cw = 0, ch = 0, cellW = 6, cellH = 8, cols = 0, rows = 0, fontPx = 8;
   let zBuf = new Float32Array(0);
   let cR = new Uint8Array(0), cG = new Uint8Array(0), cB = new Uint8Array(0);
   let cMat = new Uint8Array(0), cUsed = new Uint8Array(0);
 
-  function buildAtlas(fontPx, w, h) {
-    const gc = document.createElement("canvas");
-    gc.width = w; gc.height = h;
-    const gctx = gc.getContext("2d");
-    gctx.font = "700 " + fontPx + "px ui-monospace, Consolas, 'Courier New', monospace";
-    gctx.textBaseline = "middle";
-    gctx.textAlign = "center";
-    atlasInk = new Uint8Array(CHAR_SET.length * w * h);
-    for (let i = 0; i < CHAR_SET.length; i++) {
-      gctx.clearRect(0, 0, w, h);
-      gctx.fillStyle = "#fff";
-      gctx.fillText(CHAR_SET[i], w * 0.5, h * 0.52);
-      const data = gctx.getImageData(0, 0, w, h).data;
-      const base = i * w * h;
-      for (let k = 0; k < w * h; k++) atlasInk[base + k] = data[k * 4 + 3];
-    }
-  }
-
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    cw = Math.max(1, Math.floor(window.innerWidth * dpr));
-    ch = Math.max(1, Math.floor(window.innerHeight * dpr));
-    canvas.width = cw; canvas.height = ch;
-    const fontPx = Math.max(7, Math.round(CONFIG.cellSizeCss * dpr));
-    cellW = Math.max(4, Math.round(fontPx * 0.68));
-    cellH = Math.max(6, Math.round(fontPx * CONFIG.lineHeight));
+    const w = window.innerWidth || document.documentElement.clientWidth || 360;
+    const h = window.innerHeight || document.documentElement.clientHeight || 720;
+    cw = w; ch = h;
+    canvas.width = cw;
+    canvas.height = ch;
+    fontPx = Math.max(7, Math.round(CONFIG.cellSizeCss));
+    cellW = Math.max(5, Math.round(fontPx * 0.72));
+    cellH = Math.max(7, Math.round(fontPx * CONFIG.lineHeight));
     cols = Math.ceil(cw / cellW);
     rows = Math.ceil(ch / cellH);
     const total = cols * rows;
     zBuf = new Float32Array(total);
     cR = new Uint8Array(total); cG = new Uint8Array(total); cB = new Uint8Array(total);
     cMat = new Uint8Array(total); cUsed = new Uint8Array(total);
-    imgData = ctx.createImageData(cw, ch);
-    pixels32 = new Uint32Array(imgData.data.buffer);
-    buildAtlas(fontPx, cellW, cellH);
   }
   window.addEventListener("resize", resize);
   resize();
 
-  // First touch enters browser fullscreen automatically
-  let fsTried =
+  let fsTried = false;
+  function tryFullscreen() {
+    if (fsTried) return;
+    fsTried = true;
+    if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+  }
+
+  let elapsed = 0, rotOffset = 0, userZoom = 1.0;
+  let lastTs = performance.now();
+  let dragging = false, lastX = 0, pinchDist = 0;
+
+  canvas.addEventListener("pointerdown", e => {
+    tryFullscreen();
+    dragging = true;
+    lastX = e.clientX;
+  });
+  window.addEventListener("pointerup", () => { dragging = false; });
+  window.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    rotOffset += (e.clientX - lastX) * 0.008;
+    lastX = e.clientX;
+  });
+  canvas.addEventListener("wheel", e => {
+    e.preventDefault();
+    userZoom = clamp(userZoom * (e.deltaY < 0 ? 1.1 : 0.91), 0.65, 2.8);
+  }, { passive: false });
+  canvas.addEventListener("touchmove", e => {
+    if (e.touches.length === 2) {
+      const d = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      if (pinchDist > 0) userZoom = clamp(userZoom * (d / pinchDist), 0.65, 2.8);
+      pinchDist = d;
+    }
+  }, { passive: true });
+  canvas.addEventListener("touchend", () => { pinchDist = 0; });
+
+  function renderFrame(ts) {
+    const dt = Math.min((ts - lastTs) / 1000, 0.08);
+    lastTs = ts;
+    elapsed += dt;
+
+    const bloom = smoothstep(0.0, 1.0, Math.min(1, elapsed / CONFIG.introSeconds));
+    updateLilies(0.65 + 0.35 * bloom);
+
+    const yaw = (elapsed / CONFIG.loopSeconds) * TAU + (30 * Math.PI / 180) + rotOffset;
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cx = Math.cos(CONFIG.cameraTilt), sx = Math.sin(CONFIG.cameraTilt);
+    const focal = cw * CONFIG.cameraDistance / CONFIG.viewWidth * userZoom;
+    const midX = cw * 0.5, midY = ch * 0.49;
+
+    zBuf.fill(1e9);
+    cUsed.fill(0);
+
+    for (let i = 0; i < ptCount; i++) {
+      const x0 = px[i], y0 = py[i], z0 = pz[i];
+      const rx = cy * x0 + sy * z0;
+      const rz0 = -sy * x0 + cy * z0;
+      const ry = cx * y0 - sx * rz0 + CONFIG.centerHeight;
+      
